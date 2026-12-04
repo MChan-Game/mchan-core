@@ -2,6 +2,8 @@
 
 Paquete común de todos los juegos MChan (marca blanca, pantallas comunes, idiomas, filtro, contrato con el portal). Lo usan el portal y todos los juegos: **cualquier cambio afecta a todos**.
 
+**Ficha del proyecto:** @PROYECTO.md — qué es, estado, arquitectura, decisiones y pendientes. Mantenerla al día en cada cambio importante.
+
 ## Normas
 
 - Comentarios en español, breves.
