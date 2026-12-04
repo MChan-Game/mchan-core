@@ -325,12 +325,69 @@ export interface ResultRow {
 }
 
 /** Resultados comunes: podio, puntos, logros, revancha y volver */
+/** Tabla de estadísticas de la partida: el juego da las columnas y los valores; el core la pinta */
+export interface ResultStats {
+  columns: string[];
+  rows: { id: string; alias: string; values: (string | number)[] }[];
+}
+
+/** Bloque plegable común «Ver detalles»: destacados y estadísticas */
+function ResultDetails({ stats, highlights }: { stats?: ResultStats; highlights?: string[] }) {
+  const { t } = useMchan();
+  if (!stats?.rows.length && !highlights?.length) return null;
+  return (
+    <details className="mc-card mc-details">
+      <summary className="mc-details__summary">{t('results.details')}</summary>
+      {highlights && highlights.length > 0 && (
+        <>
+          <p className="mc-label">{t('results.highlights')}</p>
+          <ul className="mc-highlights">
+            {highlights.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {stats && stats.rows.length > 0 && (
+        <>
+          <p className="mc-label">{t('results.stats')}</p>
+          <div className="mc-table-wrap">
+            <table className="mc-table">
+              <thead>
+                <tr>
+                  <th scope="col" />
+                  {stats.columns.map((c) => (
+                    <th key={c} scope="col">{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {stats.rows.map((r) => (
+                  <tr key={r.id}>
+                    <th scope="row" className="mc-ellipsis">{r.alias}</th>
+                    {r.values.map((v, i) => (
+                      <td key={i}>{v}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+
 export function ResultsScreen({
   ranking,
   achievements = [],
   onRematch,
   onBack,
   rematchLabel,
+  stats,
+  highlights,
+  shareText,
   children,
 }: {
   ranking: ResultRow[];
@@ -339,10 +396,30 @@ export function ResultsScreen({
   onBack(): void;
   /** Texto del botón de revancha (p. ej. con votos «Revancha 2/3») */
   rematchLabel?: string;
-  /** Resumen propio del juego (estadísticas, momentos de la partida…) */
+  /** Estadísticas por jugador (se muestran plegadas en «Ver detalles») */
+  stats?: ResultStats;
+  /** Momentos destacados, ya traducidos (p. ej. «Mayor mentiroso: Inti») */
+  highlights?: string[];
+  /** Texto para el botón común «Compartir resultado» */
+  shareText?: string;
+  /** Extras del juego que no encajan en lo anterior (úsalo lo menos posible) */
   children?: ReactNode;
 }) {
-  const { t, lang, manifest, session } = useMchan();
+  const { t, lang, manifest, session, gameName } = useMchan();
+  const [shared, setShared] = useState(false);
+  const share = async () => {
+    if (!shareText) return;
+    try {
+      if (navigator.share) await navigator.share({ title: gameName, text: shareText });
+      else {
+        await navigator.clipboard.writeText(shareText);
+        setShared(true);
+        setTimeout(() => setShared(false), 2000);
+      }
+    } catch {
+      /* cancelado */
+    }
+  };
   const winner = ranking[0];
   const podium = [ranking[1], ranking[0], ranking[2]];
   const won = manifest.achievements.filter((a) => achievements.includes(a.id));
@@ -375,6 +452,7 @@ export function ResultsScreen({
         ))}
       </ol>
       {children}
+      <ResultDetails stats={stats} highlights={highlights} />
       {won.length > 0 && (
         <section className="mc-card">
           <p className="mc-label">{t('results.achievements')}</p>
@@ -392,6 +470,11 @@ export function ResultsScreen({
         {onRematch && (
           <Button variant="primary" block onClick={onRematch}>
             🔁 {rematchLabel ?? t('results.rematch')}
+          </Button>
+        )}
+        {shareText && (
+          <Button variant="ghost" block onClick={() => void share()}>
+            📤 {shared ? t('wait.copied') : t('results.share')}
           </Button>
         )}
         <Button block onClick={onBack}>

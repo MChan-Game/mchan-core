@@ -7,6 +7,7 @@ export {
   GameScreen,
   GameShell,
   ResultsScreen,
+  type ResultStats,
   WaitingRoom,
   useShell,
   type EntryScreenProps,

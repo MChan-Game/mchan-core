@@ -1,5 +1,13 @@
 # Cambios
 
+## v0.3.0
+
+- `ResultsScreen`: piezas comunes para el final de partida, plegadas en «Ver detalles»:
+  - `stats` (`ResultStats`): tabla de estadísticas; el juego da columnas y valores.
+  - `highlights`: momentos destacados ya traducidos.
+  - `shareText`: botón común «Compartir resultado».
+- Textos nuevos `results.details`, `results.highlights`, `results.stats`, `results.share` en los cuatro idiomas.
+
 ## v0.2.1
 
 - `EntryScreen`: con `cover` propio (logo) la portada no pinta recuadro de color; el logo queda sobre el fondo de la página.
