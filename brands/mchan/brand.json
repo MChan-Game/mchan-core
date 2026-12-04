@@ -1,0 +1,40 @@
+{
+  "id": "mchan",
+  "name": "MChan Games",
+  "shortName": "MChan",
+  "colors": {
+    "primary": "#1f2a44",
+    "primaryText": "#ffffff",
+    "accent": "#f5a524",
+    "accentText": "#1f2a44",
+    "highlight": "#7c5cff",
+    "background": "#0f1524",
+    "surface": "#1a2236",
+    "surfaceAlt": "#242e47",
+    "text": "#f3f5fa",
+    "textMuted": "#a9b1c6",
+    "danger": "#ef4444",
+    "success": "#22c55e"
+  },
+  "fonts": {
+    "display": "'Baloo 2', system-ui, sans-serif",
+    "body": "'Inter', system-ui, sans-serif",
+    "googleFonts": "Baloo+2:wght@600;800&family=Inter:wght@400;600;700"
+  },
+  "radius": "16px",
+  "languages": ["es", "en", "de", "pt"],
+  "defaultLanguage": "es",
+  "games": "*",
+  "features": {
+    "chat": true,
+    "voyages": false,
+    "prizes": false,
+    "emailAccounts": true
+  },
+  "legal": {
+    "privacyUrl": "",
+    "contact": "hola@mchan.games"
+  },
+  "logo": "logo.svg",
+  "logoHorizontal": "logo-horizontal.svg"
+}

@@ -1,0 +1,118 @@
+import { sessionSchema, PORTAL_API, type RankingEntry, type RankingScope, type Session } from '../contract/index.js';
+import { browserLang, type Lang } from '../i18n/langs.js';
+
+/** SDK del navegador: sesión del portal, rankings y vuelta al portal */
+
+const STORE = 'mchan:session';
+const GUEST = 'mchan:guest';
+
+/** Lee el cuerpo de un token «cuerpo.firma» sin verificarlo (lo verifica el servidor) */
+export function decodeSessionToken(token: string): Session | null {
+  try {
+    const body = token.split('.')[0] ?? '';
+    const json = atob(body.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(json, (c) => c.charCodeAt(0));
+    const parsed = sessionSchema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
+    return parsed.success && parsed.data.exp > Date.now() ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+const safeGet = (k: string) => {
+  try {
+    return sessionStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const safeSet = (k: string, v: string) => {
+  try {
+    sessionStorage.setItem(k, v);
+  } catch {
+    /* sin almacenamiento */
+  }
+};
+
+export interface SessionInfo {
+  session: Session;
+  /** Token firmado para enviárselo al servidor del juego (null en modo desarrollo) */
+  token: string | null;
+  /** true si no viene del portal (desarrollo local) */
+  dev: boolean;
+}
+
+/**
+ * Sesión del jugador. El portal abre el juego con `#session=<token>`; la guardamos y limpiamos la URL.
+ * Sin portal (desarrollo) se crea un invitado local para poder probar el juego.
+ */
+export function getSession(opts: { brand?: string; lang?: Lang } = {}): SessionInfo {
+  if (typeof location !== 'undefined') {
+    const m = location.hash.match(/session=([^&]+)/);
+    if (m?.[1]) {
+      safeSet(STORE, m[1]);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  const token = safeGet(STORE);
+  const s = token && decodeSessionToken(token);
+  if (s) return { session: s, token, dev: false };
+
+  let guest: { id: string; alias: string } | null = null;
+  try {
+    guest = JSON.parse(localStorage.getItem(GUEST) ?? 'null');
+    if (!guest) {
+      guest = { id: `dev-${Math.random().toString(36).slice(2, 10)}`, alias: `Jugador${Math.floor(Math.random() * 900 + 100)}` };
+      localStorage.setItem(GUEST, JSON.stringify(guest));
+    }
+  } catch {
+    guest = { id: 'dev-local', alias: 'Jugador' };
+  }
+  return {
+    session: {
+      playerId: guest.id,
+      alias: guest.alias,
+      avatar: '🙂',
+      guest: true,
+      lang: opts.lang ?? browserLang() ?? 'es',
+      brand: opts.brand ?? 'mchan',
+      voyageId: null,
+      exp: Date.now() + 86_400_000,
+    },
+    token: null,
+    dev: true,
+  };
+}
+
+/** URL base del portal. Vacío = mismo origen (el juego se sirve bajo el portal) */
+export function portalUrl(): string {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+  return env?.VITE_PORTAL_URL ?? '';
+}
+
+/** Vuelve a la portada del portal */
+export function backToPortal() {
+  location.href = portalUrl() || '/';
+}
+
+/** Ranking del juego. Devuelve [] si el portal no responde (p. ej. en desarrollo) */
+export async function fetchRanking(gameId: string, scope: RankingScope): Promise<RankingEntry[]> {
+  try {
+    const res = await fetch(portalUrl() + PORTAL_API.ranking(gameId, scope));
+    if (!res.ok) return [];
+    return (await res.json()) as RankingEntry[];
+  } catch {
+    return [];
+  }
+}
+
+/** Logros que ya tiene el jugador en este juego */
+export async function fetchAchievements(gameId: string, playerId: string): Promise<string[]> {
+  try {
+    const res = await fetch(portalUrl() + PORTAL_API.achievements(gameId, playerId));
+    if (!res.ok) return [];
+    return (await res.json()) as string[];
+  } catch {
+    return [];
+  }
+}

@@ -1,0 +1,329 @@
+import { createContext, useContext, useState, type FormEvent, type ReactNode } from 'react';
+import { backToPortal, fetchRanking } from '../sdk/index.js';
+import { formatValue } from '../ranking/index.js';
+import { useMchan } from './context.js';
+import { AchievementsSheet, RankingSheet, RulesSheet, SettingsSheet, type SheetKind } from './sheets.js';
+import { Avatar, BrandLogo, Button } from './ui.js';
+
+const ShellCtx = createContext<{ open(kind: SheetKind): void }>({ open: () => undefined });
+/** Abre una hoja común (ajustes, reglas, ranking, logros) desde cualquier pantalla */
+export const useShell = () => useContext(ShellCtx);
+
+export interface GameShellProps {
+  /** Reglas del juego para «Cómo se juega» */
+  rules: ReactNode;
+  /** Logros ya conseguidos (si no, se piden al portal) */
+  unlocked?: string[];
+  /** Fuente del ranking (por defecto el portal) */
+  loadRanking?: typeof fetchRanking;
+  /** Oculta la cabecera (durante la partida la sustituye la barra de GameScreen) */
+  hideHeader?: boolean;
+  children: ReactNode;
+}
+
+/** Envoltorio común de todos los juegos: cabecera, hojas inferiores y zona segura del móvil */
+export function GameShell({ rules, unlocked, loadRanking, hideHeader, children }: GameShellProps) {
+  const { t } = useMchan();
+  const [sheet, setSheet] = useState<SheetKind>(null);
+  const close = () => setSheet(null);
+  return (
+    <ShellCtx.Provider value={{ open: setSheet }}>
+      <div className="mc-shell">
+        {!hideHeader && (
+          <header className="mc-header">
+            <button type="button" className="mc-icon-btn" onClick={backToPortal} aria-label={t('shell.back')} title={t('shell.back')}>
+              ←
+            </button>
+            <BrandLogo className="mc-header__logo" />
+            <button type="button" className="mc-icon-btn" onClick={() => setSheet('settings')} aria-label={t('shell.settings')} title={t('shell.settings')}>
+              ⚙
+            </button>
+          </header>
+        )}
+        <main className="mc-main">{children}</main>
+      </div>
+      <SettingsSheet open={sheet === 'settings'} onClose={close} />
+      <RulesSheet open={sheet === 'rules'} onClose={close}>
+        {rules}
+      </RulesSheet>
+      <RankingSheet open={sheet === 'ranking'} onClose={close} load={loadRanking} />
+      <AchievementsSheet open={sheet === 'achievements'} onClose={close} unlocked={unlocked} />
+    </ShellCtx.Provider>
+  );
+}
+
+export interface EntryScreenProps {
+  /** Imagen o ilustración de portada */
+  cover?: ReactNode;
+  onQuick?(): void;
+  onCreate?(): void;
+  onJoin?(code: string): void;
+  onSolo?(): void;
+  /** Deshabilita los botones mientras se conecta */
+  busy?: boolean;
+  /** Longitud de los códigos de sala */
+  codeLength?: number;
+}
+
+/** Pantalla de entrada: igual en todos los juegos. Solo se muestran los modos del manifest con acción */
+export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, codeLength = 6 }: EntryScreenProps) {
+  const { t, lang, manifest, gameName, session } = useMchan();
+  const shell = useShell();
+  const [code, setCode] = useState('');
+  const has = (m: (typeof manifest.modes)[number], fn?: unknown) => manifest.modes.includes(m) && !!fn;
+  const join = (e: FormEvent) => {
+    e.preventDefault();
+    if (code.length === codeLength) onJoin?.(code);
+  };
+  const { min, max } = manifest.players;
+
+  return (
+    <div className="mc-screen mc-entry">
+      <div className="mc-entry__cover">{cover ?? <span className="mc-entry__icon">{manifest.icon}</span>}</div>
+      <div className="mc-center">
+        <h1 className="mc-title">{gameName}</h1>
+        <p className="mc-muted">{manifest.description[lang]}</p>
+        <p className="mc-small mc-muted">{min === max ? `${min}` : t('entry.players', { min, max })}</p>
+      </div>
+
+      <div className="mc-player">
+        <Avatar value={session.session.avatar} />
+        <div className="mc-grow">
+          <span className="mc-small mc-muted">{t('entry.playingAs')}</span>
+          <b className="mc-ellipsis">{session.session.alias}</b>
+        </div>
+      </div>
+
+      <div className="mc-actions">
+        {has('quick', onQuick) && (
+          <Button variant="primary" block disabled={busy} onClick={onQuick}>
+            ⚡ {t('entry.quick')}
+          </Button>
+        )}
+        {has('create', onCreate) && (
+          <Button block disabled={busy} onClick={onCreate}>
+            ➕ {t('entry.create')}
+          </Button>
+        )}
+        {has('join', onJoin) && (
+          <form className="mc-join" onSubmit={join}>
+            <input
+              className="mc-input mc-code"
+              value={code}
+              inputMode="text"
+              autoCapitalize="characters"
+              maxLength={codeLength}
+              placeholder={t('entry.joinPh')}
+              aria-label={t('entry.join')}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+            />
+            <Button type="submit" disabled={busy || code.length !== codeLength}>
+              {t('entry.joinGo')}
+            </Button>
+          </form>
+        )}
+        {has('solo', onSolo) && (
+          <Button block disabled={busy} onClick={onSolo}>
+            🤖 {t('entry.solo')}
+          </Button>
+        )}
+      </div>
+
+      <nav className="mc-quicklinks">
+        <button type="button" onClick={() => shell.open('rules')}>
+          <span aria-hidden>📖</span>
+          {t('entry.rules')}
+        </button>
+        <button type="button" onClick={() => shell.open('ranking')}>
+          <span aria-hidden>🏆</span>
+          {t('entry.ranking')}
+        </button>
+        {manifest.achievements.length > 0 && (
+          <button type="button" onClick={() => shell.open('achievements')}>
+            <span aria-hidden>🏅</span>
+            {t('entry.achievements')}
+          </button>
+        )}
+      </nav>
+    </div>
+  );
+}
+
+export interface LobbyPlayer {
+  id: string;
+  alias: string;
+  avatar: string;
+  isHost?: boolean;
+  ready?: boolean;
+  isBot?: boolean;
+}
+
+export interface WaitingRoomProps {
+  code: string;
+  players: LobbyPlayer[];
+  isHost: boolean;
+  onStart(): void;
+  onLeave(): void;
+  /** Formulario de ajustes de la sala (lo pone el juego; solo lo ve el anfitrión) */
+  settings?: ReactNode;
+  /** Enlace para invitar; por defecto la URL actual con ?join=CODE */
+  shareUrl?: string;
+}
+
+/** Sala de espera común: código, invitar, jugadores y empezar */
+export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings, shareUrl }: WaitingRoomProps) {
+  const { t, manifest, gameName } = useMchan();
+  const [copied, setCopied] = useState(false);
+  const enough = players.length >= manifest.players.min;
+  const url = shareUrl ?? `${location.origin}${location.pathname}?join=${code}`;
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: gameName, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      /* cancelado */
+    }
+  };
+  return (
+    <div className="mc-screen">
+      <h1 className="mc-title mc-center">{t('wait.title')}</h1>
+      <div className="mc-card mc-center">
+        <p className="mc-label">{t('wait.code')}</p>
+        <p className="mc-roomcode">{code}</p>
+        <Button onClick={() => void share()}>🔗 {copied ? t('wait.copied') : t('wait.share')}</Button>
+      </div>
+
+      <section className="mc-card">
+        <p className="mc-label">{t('wait.players', { n: players.length, max: manifest.players.max })}</p>
+        <ul className="mc-list">
+          {players.map((p) => (
+            <li key={p.id} className="mc-list__item">
+              <Avatar value={p.avatar} size={36} />
+              <span className="mc-grow mc-ellipsis">{p.alias}</span>
+              {p.isHost && <span className="mc-badge">{t('wait.host')}</span>}
+              {p.ready && <span className="mc-badge mc-badge--ok">{t('wait.ready')}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {isHost && settings && (
+        <section className="mc-card">
+          <p className="mc-label">{t('wait.settings')}</p>
+          {settings}
+        </section>
+      )}
+
+      <div className="mc-actions mc-actions--sticky">
+        {isHost ? (
+          <Button variant="primary" block disabled={!enough} onClick={onStart}>
+            {enough ? `▶ ${t('wait.start')}` : t('wait.needMore')}
+          </Button>
+        ) : (
+          <p className="mc-muted mc-center">{t('wait.waitingHost')}</p>
+        )}
+        <Button variant="ghost" block onClick={onLeave}>
+          {t('wait.leave')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Pantalla de partida: barra mínima común y el resto libre para el juego */
+export function GameScreen({ onExit, title, children }: { onExit(): void; title?: ReactNode; children: ReactNode }) {
+  const { t, prefs, setPrefs } = useMchan();
+  const shell = useShell();
+  return (
+    <div className="mc-game">
+      <div className="mc-gamebar">
+        <button type="button" className="mc-icon-btn" onClick={onExit} aria-label={t('shell.exit')} title={t('shell.exit')}>
+          ✕
+        </button>
+        <div className="mc-grow mc-center mc-ellipsis">{title}</div>
+        <button type="button" className="mc-icon-btn" onClick={() => setPrefs({ sound: !prefs.sound })} aria-label={t('shell.sound')} aria-pressed={prefs.sound}>
+          {prefs.sound ? '🔊' : '🔇'}
+        </button>
+        <button type="button" className="mc-icon-btn" onClick={() => shell.open('settings')} aria-label={t('shell.settings')}>
+          ⚙
+        </button>
+      </div>
+      <div className="mc-game__area">{children}</div>
+    </div>
+  );
+}
+
+export interface ResultRow {
+  id: string;
+  alias: string;
+  avatar: string;
+  /** Valor en el ranking del juego (puntos, tiempo…) */
+  value?: number;
+  /** Cambio de ELO o de puntos */
+  delta?: number;
+}
+
+/** Resultados comunes: podio, puntos, logros, revancha y volver */
+export function ResultsScreen({ ranking, achievements = [], onRematch, onBack }: { ranking: ResultRow[]; achievements?: string[]; onRematch?(): void; onBack(): void }) {
+  const { t, lang, manifest, session } = useMchan();
+  const winner = ranking[0];
+  const podium = [ranking[1], ranking[0], ranking[2]];
+  const won = manifest.achievements.filter((a) => achievements.includes(a.id));
+  return (
+    <div className="mc-screen">
+      <h1 className="mc-title mc-center">{t('results.title')}</h1>
+      {winner && <p className="mc-center mc-winner">🏆 {t('results.winner', { name: winner.alias })}</p>}
+      <div className="mc-podium">
+        {podium.map((p, i) =>
+          p ? (
+            <div key={p.id} className={`mc-podium__step mc-podium__step--${[2, 1, 3][i]}`}>
+              <Avatar value={p.avatar} size={[44, 56, 40][i]} />
+              <span className="mc-ellipsis">{p.alias}</span>
+              <span className="mc-podium__block">{[2, 1, 3][i]}</span>
+            </div>
+          ) : (
+            <div key={i} />
+          ),
+        )}
+      </div>
+      <ol className="mc-list mc-card">
+        {ranking.map((r, i) => (
+          <li key={r.id} className={`mc-list__item ${r.id === session.session.playerId ? 'is-me' : ''}`}>
+            <span className="mc-rank">{i + 1}</span>
+            <Avatar value={r.avatar} size={32} />
+            <span className="mc-grow mc-ellipsis">{r.alias}</span>
+            {r.value !== undefined && <b className="mc-num">{formatValue(manifest.ranking.type, r.value)}</b>}
+            {r.delta !== undefined && <span className={`mc-delta ${r.delta >= 0 ? 'is-up' : 'is-down'}`}>{r.delta >= 0 ? `+${r.delta}` : r.delta}</span>}
+          </li>
+        ))}
+      </ol>
+      {won.length > 0 && (
+        <section className="mc-card">
+          <p className="mc-label">{t('results.achievements')}</p>
+          <ul className="mc-grid-2">
+            {won.map((a) => (
+              <li key={a.id} className="mc-ach mc-pop">
+                <span className="mc-ach__icon">{a.icon}</span>
+                <span>{a.name[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="mc-actions mc-actions--sticky">
+        {onRematch && (
+          <Button variant="primary" block onClick={onRematch}>
+            🔁 {t('results.rematch')}
+          </Button>
+        )}
+        <Button block onClick={onBack}>
+          {t('results.back')}
+        </Button>
+      </div>
+    </div>
+  );
+}

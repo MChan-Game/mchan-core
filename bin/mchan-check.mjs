@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+// Comprobador del estándar MChan. Se ejecuta en la raíz de un juego (lo lanza su CI).
+// Sale con código 1 si algo no cumple el estándar.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { gameManifestSchema } from '../dist/contract/index.js';
+import { LANGS } from '../dist/i18n/langs.js';
+import { missingKeys } from '../dist/i18n/index.js';
+
+const root = process.cwd();
+const errors = [];
+const warns = [];
+const fail = (msg) => errors.push(msg);
+const readJson = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+
+// 1. game.json válido
+if (!existsSync(join(root, 'game.json'))) fail('Falta game.json en la raíz');
+else {
+  const r = gameManifestSchema.safeParse(readJson('game.json'));
+  if (!r.success) for (const i of r.error.issues) fail(`game.json → ${i.path.join('.') || '(raíz)'}: ${i.message}`);
+}
+
+// 2. Usa @mchan/core
+const pkg = existsSync(join(root, 'package.json')) ? readJson('package.json') : {};
+const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+if (!deps['@mchan/core']) fail('package.json no depende de @mchan/core');
+else if (!/#v\d+\.\d+\.\d+$/.test(deps['@mchan/core']) && !String(deps['@mchan/core']).startsWith('file:'))
+  warns.push('@mchan/core no fija una versión (usa github:MChan-Game/mchan-core#vX.Y.Z)');
+
+// Ficheros de código del juego
+const SRC = ['src', 'client/src'].map((d) => join(root, d)).filter((d) => existsSync(d));
+if (SRC.length === 0) fail('No hay carpeta src/');
+const files = [];
+const walk = (d) => {
+  for (const f of readdirSync(d)) {
+    const p = join(d, f);
+    if (statSync(p).isDirectory()) {
+      if (f !== 'node_modules' && f !== 'dist') walk(p);
+    } else if (/\.(tsx?|jsx?|css|scss)$/.test(f) && !/\.test\./.test(f)) files.push(p);
+  }
+};
+SRC.forEach(walk);
+const code = files.map((f) => ({ f, text: readFileSync(f, 'utf8') }));
+
+// 3. Usa el envoltorio común (pantallas de entrada, sala de espera y resultados del core)
+const all = code.map((c) => c.text).join('\n');
+if (!/@mchan\/core\/react/.test(all) && !/@mchan\/core/.test(all)) fail('El código no importa @mchan/core');
+for (const comp of ['MchanProvider', 'GameShell', 'EntryScreen']) {
+  if (!new RegExp(`<${comp}\\b`).test(all)) fail(`No se usa <${comp}> del core (pantallas comunes obligatorias)`);
+}
+if (!/@mchan\/core\/styles\.css/.test(all)) fail('No se importan los estilos comunes (@mchan/core/styles.css)');
+
+// 4. Sin colores escritos a mano: solo variables de la marca
+const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
+for (const { f, text } of code) {
+  text.split('\n').forEach((line, i) => {
+    if (line.includes('mchan-allow-color')) return;
+    // Ignora comentarios de línea y anclas de URL tipo "#session="
+    const clean = line.replace(/\/\/.*$/, '').replace(/['"`]#[a-z-]+=/g, '');
+    if (COLOR.test(clean)) fail(`${relative(root, f)}:${i + 1} color escrito a mano; usa var(--brand-*)`);
+  });
+}
+
+// 5. Textos en los cuatro idiomas
+const i18nDir = ['src/i18n', 'client/src/i18n'].map((d) => join(root, d)).find((d) => existsSync(d));
+if (!i18nDir) fail('Falta src/i18n con es.json, en.json, de.json y pt.json');
+else {
+  const msgs = {};
+  for (const l of LANGS) {
+    const p = join(i18nDir, `${l}.json`);
+    if (!existsSync(p)) fail(`Falta ${relative(root, p)}`);
+    else msgs[l] = JSON.parse(readFileSync(p, 'utf8'));
+  }
+  for (const m of missingKeys(msgs)) fail(`Texto sin traducir: ${m.key} (${m.lang})`);
+}
+
+// 6. CLAUDE.md con las normas
+if (!existsSync(join(root, 'CLAUDE.md'))) fail('Falta CLAUDE.md (cópialo de mchan-game-template)');
+
+for (const w of warns) console.warn(`⚠  ${w}`);
+if (errors.length) {
+  console.error(`\n✖ El juego no cumple el estándar MChan (${errors.length}):\n`);
+  for (const e of errors) console.error(`  • ${e}`);
+  process.exit(1);
+}
+console.log('✔ Cumple el estándar MChan');

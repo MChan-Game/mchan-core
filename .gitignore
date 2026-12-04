@@ -1,0 +1,5 @@
+node_modules
+dist
+src/brand/brands.generated.ts
+*.log
+.env

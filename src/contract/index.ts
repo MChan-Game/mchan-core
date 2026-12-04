@@ -1,0 +1,90 @@
+import { z } from 'zod';
+import { LANGS } from '../i18n/langs.js';
+
+/** Texto en los cuatro idiomas base */
+const localized = z.object(Object.fromEntries(LANGS.map((l) => [l, z.string().min(1)])) as Record<(typeof LANGS)[number], z.ZodString>);
+
+export const RANKING_TYPES = ['elo', 'highscore', 'wins', 'time'] as const;
+export type RankingType = (typeof RANKING_TYPES)[number];
+
+export const GAME_MODES = ['quick', 'create', 'join', 'solo'] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
+/** Ficha del juego (game.json en la raíz de cada juego) */
+export const gameManifestSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]{1,30}$/, 'id en minúsculas, sin espacios'),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  name: localized,
+  description: localized,
+  icon: z.string().min(1),
+  /** Imagen de portada (ruta pública); vacío = se muestra el icono */
+  cover: z.string().default(''),
+  players: z.object({ min: z.number().int().min(1), max: z.number().int().min(1) }).refine((p) => p.max >= p.min, 'max < min'),
+  /** Modos que ofrece la pantalla de entrada, en el orden fijo del core */
+  modes: z.array(z.enum(GAME_MODES)).min(1),
+  ranking: z.object({ type: z.enum(RANKING_TYPES), unit: z.string().optional() }),
+  achievements: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: localized, icon: z.string() })).default([]),
+  minAge: z.number().int().min(0).default(0),
+  chat: z.boolean().default(false),
+  /** ¿Tiene servidor propio? Sin él, sus resultados no entran en rankings competitivos */
+  server: z.boolean().default(false),
+});
+export type GameManifest = z.infer<typeof gameManifestSchema>;
+
+/** Sesión que el portal entrega al juego al abrirlo */
+export const sessionSchema = z.object({
+  /** Id del jugador en el portal (invitado o cuenta) */
+  playerId: z.string().min(1),
+  alias: z.string().min(1).max(20),
+  avatar: z.string().max(64).default('🙂'),
+  guest: z.boolean(),
+  lang: z.enum(LANGS),
+  brand: z.string().min(1),
+  /** Travesía abierta en el momento de entrar (null si no hay) */
+  voyageId: z.string().nullable().default(null),
+  /** Caducidad en ms desde 1970 */
+  exp: z.number().int(),
+});
+export type Session = z.infer<typeof sessionSchema>;
+
+/** Resultado de una partida que el servidor del juego envía al portal */
+export const resultReportSchema = z.object({
+  gameId: z.string(),
+  /** Id único de la partida: un reenvío con el mismo id no cuenta dos veces */
+  matchId: z.string().min(6),
+  mode: z.enum(GAME_MODES),
+  endedAt: z.number().int(),
+  voyageId: z.string().nullable().default(null),
+  players: z
+    .array(
+      z.object({
+        playerId: z.string(),
+        /** 1 = ganador */
+        position: z.number().int().min(1),
+        /** Puntos (highscore), milisegundos (time)… según el tipo de ranking */
+        score: z.number().optional(),
+        isBot: z.boolean().default(false),
+        achievements: z.array(z.string()).default([]),
+      }),
+    )
+    .min(1),
+});
+export type ResultReport = z.infer<typeof resultReportSchema>;
+
+/** Una fila de ranking tal como la devuelve el portal */
+export interface RankingEntry {
+  playerId: string;
+  alias: string;
+  avatar: string;
+  /** Valor según el tipo: ELO, puntos, victorias o milisegundos */
+  value: number;
+  games: number;
+}
+export type RankingScope = 'voyage' | 'month' | 'global';
+
+/** Rutas del API del portal que usan los juegos */
+export const PORTAL_API = {
+  results: (gameId: string) => `/api/games/${gameId}/results`,
+  ranking: (gameId: string, scope: RankingScope) => `/api/games/${gameId}/ranking?scope=${scope}`,
+  achievements: (gameId: string, playerId: string) => `/api/games/${gameId}/achievements/${playerId}`,
+} as const;

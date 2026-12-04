@@ -1,0 +1,41 @@
+{
+  "id": "fredolsen",
+  "name": "Fred. Olsen Games",
+  "shortName": "Fred. Olsen",
+  "colors": {
+    "primary": "#003b7a",
+    "primaryText": "#ffffff",
+    "accent": "#e2231a",
+    "accentText": "#ffffff",
+    "highlight": "#ffd100",
+    "background": "#00244d",
+    "surface": "#0a3466",
+    "surfaceAlt": "#12437d",
+    "text": "#ffffff",
+    "textMuted": "#b9cbe3",
+    "danger": "#ff5a4f",
+    "success": "#34c46b"
+  },
+  "fonts": {
+    "display": "'Oswald', system-ui, sans-serif",
+    "body": "'Open Sans', system-ui, sans-serif",
+    "googleFonts": "Oswald:wght@500;700&family=Open+Sans:wght@400;600;700"
+  },
+  "radius": "14px",
+  "languages": ["es", "en", "de", "pt"],
+  "defaultLanguage": "es",
+  "games": "*",
+  "features": {
+    "chat": true,
+    "voyages": true,
+    "prizes": true,
+    "emailAccounts": true
+  },
+  "legal": {
+    "privacyUrl": "",
+    "contact": ""
+  },
+  "logo": "logo.svg",
+  "logoHorizontal": "logo-horizontal.svg",
+  "_note": "Colores aproximados a partir de los logos. Sustituir por los del manual de marca y los logos oficiales."
+}
