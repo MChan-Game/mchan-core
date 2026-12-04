@@ -1,5 +1,12 @@
 # Cambios
 
+## v0.4.0
+
+- Avisos comunes: `toast(texto, { icon, kind })`. Los pinta `GameShell` debajo de la cabecera, con el estilo de la marca. Los juegos no deben tener avisos propios.
+- `GameShell`: `settings` para las opciones propias del juego dentro de Ajustes («Opciones del juego»).
+- Resultados: en móvil las estadísticas se ven como una tarjeta por jugador; la tabla solo en pantallas anchas.
+- Marca nueva `pikabu` (fieltro verde y oro).
+
 ## v0.3.1
 
 - Portada: los accesos (reglas, ranking, logros) van justo debajo de las acciones, sin hueco vacío.

@@ -4,6 +4,7 @@ import { formatValue } from '../ranking/index.js';
 import { useMchan } from './context.js';
 import { AchievementsSheet, RankingSheet, RulesSheet, SettingsSheet, type SheetKind } from './sheets.js';
 import { Avatar, BrandLogo, Button } from './ui.js';
+import { Toaster } from './toast.js';
 
 const ShellCtx = createContext<{ open(kind: SheetKind): void }>({ open: () => undefined });
 /** Abre una hoja común (ajustes, reglas, ranking, logros) desde cualquier pantalla */
@@ -20,11 +21,13 @@ export interface GameShellProps {
   hideHeader?: boolean;
   /** Botones propios del juego en la cabecera, antes de Ajustes (p. ej. amigos) */
   headerExtra?: ReactNode;
+  /** Opciones propias del juego dentro de Ajustes (tapete, dados…) */
+  settings?: ReactNode;
   children: ReactNode;
 }
 
 /** Envoltorio común de todos los juegos: cabecera, hojas inferiores y zona segura del móvil */
-export function GameShell({ rules, unlocked, loadRanking, hideHeader, headerExtra, children }: GameShellProps) {
+export function GameShell({ rules, unlocked, loadRanking, hideHeader, headerExtra, settings, children }: GameShellProps) {
   const { t } = useMchan();
   const [sheet, setSheet] = useState<SheetKind>(null);
   const close = () => setSheet(null);
@@ -44,8 +47,11 @@ export function GameShell({ rules, unlocked, loadRanking, hideHeader, headerExtr
           </header>
         )}
         <main className="mc-main">{children}</main>
+        <Toaster />
       </div>
-      <SettingsSheet open={sheet === 'settings'} onClose={close} />
+      <SettingsSheet open={sheet === 'settings'} onClose={close}>
+        {settings}
+      </SettingsSheet>
       <RulesSheet open={sheet === 'rules'} onClose={close}>
         {rules}
       </RulesSheet>
@@ -351,6 +357,22 @@ function ResultDetails({ stats, highlights }: { stats?: ResultStats; highlights?
       {stats && stats.rows.length > 0 && (
         <>
           <p className="mc-label">{t('results.stats')}</p>
+          {/* Móvil: una tarjeta por jugador; pantallas anchas: tabla */}
+          <ul className="mc-statcards">
+            {stats.rows.map((r) => (
+              <li key={r.id} className="mc-statcard">
+                <b className="mc-ellipsis">{r.alias}</b>
+                <dl>
+                  {stats.columns.map((c, i) => (
+                    <div key={c}>
+                      <dt>{c}</dt>
+                      <dd>{r.values[i]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
           <div className="mc-table-wrap">
             <table className="mc-table">
               <thead>

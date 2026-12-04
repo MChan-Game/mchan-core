@@ -789,3 +789,82 @@ input {
   text-align: left;
   font-weight: 600;
 }
+
+/* Avisos comunes: debajo de la cabecera, sin taparla */
+.mc-toaster {
+  position: fixed;
+  z-index: 60;
+  top: calc(64px + var(--mc-safe-top));
+  left: 50%;
+  display: grid;
+  width: min(92vw, 420px);
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mc-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 45%, transparent);
+  border-radius: var(--brand-radius);
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  font-weight: 600;
+}
+.mc-toast--success {
+  border-color: var(--brand-success);
+}
+.mc-toast--error {
+  border-color: var(--brand-danger);
+}
+.mc-toast__icon {
+  font-size: 1.4rem;
+}
+
+/* Estadísticas: tarjetas por jugador en móvil, tabla en pantallas anchas */
+.mc-statcards {
+  display: grid;
+  gap: 8px;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-statcard {
+  padding: 0.6rem 0.75rem;
+  border-radius: calc(var(--brand-radius) * 0.6);
+  background: var(--brand-surface-alt);
+}
+.mc-statcard dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 12px;
+  margin: 0.4rem 0 0;
+}
+.mc-statcard dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mc-statcard dt {
+  color: var(--brand-text-muted);
+  font-size: 0.85rem;
+}
+.mc-statcard dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mc-table-wrap {
+  display: none;
+}
+@media (min-width: 600px) {
+  .mc-statcards {
+    display: none;
+  }
+  .mc-table-wrap {
+    display: block;
+  }
+}

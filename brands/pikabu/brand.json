@@ -1,0 +1,41 @@
+{
+  "_note": "Marca propia de PikaBú: casino de madera, fieltro verde y oro. Es la que usa el juego cuando no lo sirve un cliente.",
+  "id": "pikabu",
+  "name": "PikaBú",
+  "shortName": "PikaBú",
+  "colors": {
+    "primary": "#145038",
+    "primaryText": "#f5efe0",
+    "accent": "#c9a227",
+    "accentText": "#04140e",
+    "highlight": "#f3d98b",
+    "background": "#0a0807",
+    "surface": "#1a130e",
+    "surfaceAlt": "#2a2118",
+    "text": "#f5efe0",
+    "textMuted": "#b8ad95",
+    "danger": "#a3182e",
+    "success": "#22c55e"
+  },
+  "fonts": {
+    "display": "'Cinzel', serif",
+    "body": "'Inter', system-ui, sans-serif",
+    "googleFonts": "Cinzel:wght@600;800&family=Inter:wght@400;600;700"
+  },
+  "radius": "16px",
+  "languages": ["es", "en", "de", "pt"],
+  "defaultLanguage": "es",
+  "games": "*",
+  "features": {
+    "chat": true,
+    "voyages": false,
+    "prizes": false,
+    "emailAccounts": true
+  },
+  "legal": {
+    "privacyUrl": "",
+    "contact": ""
+  },
+  "logo": "logo.svg",
+  "logoHorizontal": "logo-horizontal.svg"
+}

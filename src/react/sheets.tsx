@@ -9,7 +9,7 @@ import { Avatar, BottomSheet, Tabs } from './ui.js';
 export type SheetKind = 'settings' | 'rules' | 'ranking' | 'achievements' | null;
 
 /** Ajustes comunes: idioma, sonido y accesibilidad */
-export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): void }) {
+export function SettingsSheet({ open, onClose, children }: { open: boolean; onClose(): void; children?: ReactNode }) {
   const { t, lang, setLang, brand, prefs, setPrefs } = useMchan();
   const toggle = (k: keyof Prefs, label: string) => (
     <label className="mc-row mc-row--between">
@@ -33,6 +33,12 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
         {toggle('reduceMotion', t('settings.reduceMotion'))}
         {toggle('highContrast', t('settings.highContrast'))}
       </div>
+      {children && (
+        <section className="mc-mt">
+          <p className="mc-label">{t('settings.game')}</p>
+          {children}
+        </section>
+      )}
     </BottomSheet>
   );
 }
