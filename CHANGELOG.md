@@ -1,5 +1,10 @@
 # Cambios
 
+## v0.1.1
+
+- Logo horizontal de Fred. Olsen sin recortar.
+- `cover` opcional en game.json.
+
 ## v0.1.0
 
 - Marcas `mchan` y `fredolsen` (colores de Fred. Olsen provisionales, a falta del manual de marca).
