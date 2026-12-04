@@ -88,7 +88,7 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
 
   return (
     <div className="mc-screen mc-entry">
-      <div className="mc-entry__cover">{cover ?? <span className="mc-entry__icon">{manifest.icon}</span>}</div>
+      <div className={`mc-entry__cover${cover ? ' mc-entry__cover--logo' : ''}`}>{cover ?? <span className="mc-entry__icon">{manifest.icon}</span>}</div>
       <div className="mc-center">
         <h1 className="mc-title">{gameName}</h1>
         <p className="mc-muted">{manifest.description[lang]}</p>

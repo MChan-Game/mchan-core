@@ -22,7 +22,9 @@ else {
 
 // 2. Usa @mchan/core
 const pkg = existsSync(join(root, 'package.json')) ? readJson('package.json') : {};
-const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+// En monorepos (npm workspaces) basta con que lo use algún paquete del juego
+const wsPkgs = ['client', 'server', 'packages/shared'].map((d) => join(d, 'package.json')).filter((p) => existsSync(join(root, p))).map(readJson);
+const deps = Object.assign({}, ...[pkg, ...wsPkgs].flatMap((p) => [p.dependencies, p.devDependencies]));
 if (!deps['@mchan/core']) fail('package.json no depende de @mchan/core');
 else if (!/#v\d+\.\d+\.\d+$/.test(deps['@mchan/core']) && !String(deps['@mchan/core']).startsWith('file:'))
   warns.push('@mchan/core no fija una versión (usa github:MChan-Game/mchan-core#vX.Y.Z)');

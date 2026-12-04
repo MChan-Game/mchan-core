@@ -1,5 +1,10 @@
 # Cambios
 
+## v0.2.1
+
+- `EntryScreen`: con `cover` propio (logo) la portada no pinta recuadro de color; el logo queda sobre el fondo de la página.
+- `mchan-check`: acepta `@mchan/core` en los paquetes de un monorepo (`client/`, `server/`, `packages/shared/`).
+
 ## v0.2.0
 
 - Huecos para juegos complejos (sin romper la API anterior):

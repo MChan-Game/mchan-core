@@ -420,6 +420,20 @@ input {
   object-fit: cover;
 }
 
+/* Logo propio del juego: sin recuadro, sobre el fondo de la página */
+.mc-entry__cover--logo {
+  min-height: 0;
+  background: none;
+}
+
+.mc-entry__cover--logo img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
+}
+
 .mc-entry__icon {
   font-size: 5rem;
 }
