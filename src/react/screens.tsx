@@ -18,11 +18,13 @@ export interface GameShellProps {
   loadRanking?: typeof fetchRanking;
   /** Oculta la cabecera (durante la partida la sustituye la barra de GameScreen) */
   hideHeader?: boolean;
+  /** Botones propios del juego en la cabecera, antes de Ajustes (p. ej. amigos) */
+  headerExtra?: ReactNode;
   children: ReactNode;
 }
 
 /** Envoltorio común de todos los juegos: cabecera, hojas inferiores y zona segura del móvil */
-export function GameShell({ rules, unlocked, loadRanking, hideHeader, children }: GameShellProps) {
+export function GameShell({ rules, unlocked, loadRanking, hideHeader, headerExtra, children }: GameShellProps) {
   const { t } = useMchan();
   const [sheet, setSheet] = useState<SheetKind>(null);
   const close = () => setSheet(null);
@@ -35,6 +37,7 @@ export function GameShell({ rules, unlocked, loadRanking, hideHeader, children }
               ←
             </button>
             <BrandLogo className="mc-header__logo" />
+            {headerExtra}
             <button type="button" className="mc-icon-btn" onClick={() => setSheet('settings')} aria-label={t('shell.settings')} title={t('shell.settings')}>
               ⚙
             </button>
@@ -63,10 +66,16 @@ export interface EntryScreenProps {
   busy?: boolean;
   /** Longitud de los códigos de sala */
   codeLength?: number;
+  /** Sustituye la tarjeta del jugador (p. ej. elegir nombre y avatar si no hay sesión del portal) */
+  player?: ReactNode;
+  /** Botones extra del juego, debajo de los modos comunes (p. ej. partida relámpago, torneo) */
+  extraActions?: ReactNode;
+  /** Paneles extra del juego al final (p. ej. salas públicas) */
+  extra?: ReactNode;
 }
 
 /** Pantalla de entrada: igual en todos los juegos. Solo se muestran los modos del manifest con acción */
-export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, codeLength = 6 }: EntryScreenProps) {
+export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, codeLength = 6, player, extraActions, extra }: EntryScreenProps) {
   const { t, lang, manifest, gameName, session } = useMchan();
   const shell = useShell();
   const [code, setCode] = useState('');
@@ -86,13 +95,15 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
         <p className="mc-small mc-muted">{min === max ? `${min}` : t('entry.players', { min, max })}</p>
       </div>
 
-      <div className="mc-player">
-        <Avatar value={session.session.avatar} />
-        <div className="mc-grow">
-          <span className="mc-small mc-muted">{t('entry.playingAs')}</span>
-          <b className="mc-ellipsis">{session.session.alias}</b>
+      {player ?? (
+        <div className="mc-player">
+          <Avatar value={session.session.avatar} />
+          <div className="mc-grow">
+            <span className="mc-small mc-muted">{t('entry.playingAs')}</span>
+            <b className="mc-ellipsis">{session.session.alias}</b>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mc-actions">
         {has('quick', onQuick) && (
@@ -127,6 +138,7 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
             🤖 {t('entry.solo')}
           </Button>
         )}
+        {extraActions}
       </div>
 
       <nav className="mc-quicklinks">
@@ -145,6 +157,7 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
           </button>
         )}
       </nav>
+      {extra}
     </div>
   );
 }
@@ -156,6 +169,10 @@ export interface LobbyPlayer {
   isHost?: boolean;
   ready?: boolean;
   isBot?: boolean;
+  /** Conectado ahora mismo (por defecto sí) */
+  online?: boolean;
+  /** Línea extra bajo el nombre (p. ej. personaje del bot) */
+  subtitle?: ReactNode;
 }
 
 export interface WaitingRoomProps {
@@ -168,13 +185,28 @@ export interface WaitingRoomProps {
   settings?: ReactNode;
   /** Enlace para invitar; por defecto la URL actual con ?join=CODE */
   shareUrl?: string;
+  /** Id del jugador local (se marca como «Tú») */
+  meId?: string;
+  /** Botón «Listo» para quien no es anfitrión */
+  myReady?: boolean;
+  onToggleReady?(): void;
+  /** El anfitrión puede quitar jugadores (bots) */
+  onRemove?(id: string): void;
+  /** Condición propia para empezar (por defecto: mínimo de jugadores) */
+  canStart?: boolean;
+  /** Máximo de jugadores si no es el de game.json */
+  maxPlayers?: number;
+  /** Botones extra del anfitrión (p. ej. añadir bot) */
+  extraActions?: ReactNode;
+  /** Panel lateral (chat, espectadores) */
+  aside?: ReactNode;
 }
 
 /** Sala de espera común: código, invitar, jugadores y empezar */
-export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings, shareUrl }: WaitingRoomProps) {
+export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings, shareUrl, meId, myReady, onToggleReady, onRemove, canStart, maxPlayers, extraActions, aside }: WaitingRoomProps) {
   const { t, manifest, gameName } = useMchan();
   const [copied, setCopied] = useState(false);
-  const enough = players.length >= manifest.players.min;
+  const enough = canStart ?? players.length >= manifest.players.min;
   const url = shareUrl ?? `${location.origin}${location.pathname}?join=${code}`;
   const share = async () => {
     try {
@@ -198,14 +230,29 @@ export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings,
       </div>
 
       <section className="mc-card">
-        <p className="mc-label">{t('wait.players', { n: players.length, max: manifest.players.max })}</p>
+        <p className="mc-label">{t('wait.players', { n: players.length, max: maxPlayers ?? manifest.players.max })}</p>
         <ul className="mc-list">
           {players.map((p) => (
-            <li key={p.id} className="mc-list__item">
-              <Avatar value={p.avatar} size={36} />
-              <span className="mc-grow mc-ellipsis">{p.alias}</span>
+            <li key={p.id} className={`mc-list__item mc-rise ${p.id === meId ? 'is-me' : ''}`}>
+              <span className="mc-avatar-wrap">
+                <Avatar value={p.avatar} size={36} />
+                <span className={`mc-dot ${p.online === false ? 'is-off' : ''}`} aria-hidden />
+              </span>
+              <span className="mc-grow">
+                <span className="mc-ellipsis">
+                  {p.isBot ? '🤖 ' : ''}
+                  {p.alias}
+                  {p.id === meId && <span className="mc-muted"> ({t('ranking.you')})</span>}
+                </span>
+                {p.subtitle && <span className="mc-small mc-muted">{p.subtitle}</span>}
+              </span>
               {p.isHost && <span className="mc-badge">{t('wait.host')}</span>}
-              {p.ready && <span className="mc-badge mc-badge--ok">{t('wait.ready')}</span>}
+              {!p.isHost && p.ready && <span className="mc-badge mc-badge--ok">{t('wait.ready')}</span>}
+              {isHost && onRemove && !p.isHost && (
+                <button type="button" className="mc-icon-btn mc-icon-btn--sm" onClick={() => onRemove(p.id)} aria-label={`✕ ${p.alias}`}>
+                  ✕
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -218,13 +265,23 @@ export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings,
         </section>
       )}
 
+      {aside}
+
       <div className="mc-actions mc-actions--sticky">
+        {isHost && extraActions}
         {isHost ? (
           <Button variant="primary" block disabled={!enough} onClick={onStart}>
             {enough ? `▶ ${t('wait.start')}` : t('wait.needMore')}
           </Button>
         ) : (
-          <p className="mc-muted mc-center">{t('wait.waitingHost')}</p>
+          <>
+            {onToggleReady && (
+              <Button variant={myReady ? 'secondary' : 'primary'} block onClick={onToggleReady}>
+                {myReady ? t('wait.notReady') : `✓ ${t('wait.ready')}`}
+              </Button>
+            )}
+            <p className="mc-muted mc-center">{t('wait.waitingHost')}</p>
+          </>
         )}
         <Button variant="ghost" block onClick={onLeave}>
           {t('wait.leave')}
@@ -268,7 +325,23 @@ export interface ResultRow {
 }
 
 /** Resultados comunes: podio, puntos, logros, revancha y volver */
-export function ResultsScreen({ ranking, achievements = [], onRematch, onBack }: { ranking: ResultRow[]; achievements?: string[]; onRematch?(): void; onBack(): void }) {
+export function ResultsScreen({
+  ranking,
+  achievements = [],
+  onRematch,
+  onBack,
+  rematchLabel,
+  children,
+}: {
+  ranking: ResultRow[];
+  achievements?: string[];
+  onRematch?(): void;
+  onBack(): void;
+  /** Texto del botón de revancha (p. ej. con votos «Revancha 2/3») */
+  rematchLabel?: string;
+  /** Resumen propio del juego (estadísticas, momentos de la partida…) */
+  children?: ReactNode;
+}) {
   const { t, lang, manifest, session } = useMchan();
   const winner = ranking[0];
   const podium = [ranking[1], ranking[0], ranking[2]];
@@ -301,6 +374,7 @@ export function ResultsScreen({ ranking, achievements = [], onRematch, onBack }:
           </li>
         ))}
       </ol>
+      {children}
       {won.length > 0 && (
         <section className="mc-card">
           <p className="mc-label">{t('results.achievements')}</p>
@@ -317,7 +391,7 @@ export function ResultsScreen({ ranking, achievements = [], onRematch, onBack }:
       <div className="mc-actions mc-actions--sticky">
         {onRematch && (
           <Button variant="primary" block onClick={onRematch}>
-            🔁 {t('results.rematch')}
+            🔁 {rematchLabel ?? t('results.rematch')}
           </Button>
         )}
         <Button block onClick={onBack}>

@@ -1,5 +1,14 @@
 # Cambios
 
+## v0.2.0
+
+- Huecos para juegos complejos (sin romper la API anterior):
+  - `GameShell`: `headerExtra`.
+  - `EntryScreen`: `player`, `extraActions`, `extra`.
+  - `WaitingRoom`: `meId`, `myReady`/`onToggleReady`, `onRemove`, `canStart`, `maxPlayers`, `extraActions`, `aside`; jugadores con `online` y `subtitle`.
+  - `ResultsScreen`: `children` (resumen propio) y `rematchLabel`.
+- `mchan-check`: los ficheros de arte del juego marcados con `mchan-art` pueden tener colores propios (la interfaz no).
+
 ## v0.1.1
 
 - Logo horizontal de Fred. Olsen sin recortar.

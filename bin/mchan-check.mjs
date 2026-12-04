@@ -52,7 +52,12 @@ if (!/@mchan\/core\/styles\.css/.test(all)) fail('No se importan los estilos com
 
 // 4. Sin colores escritos a mano: solo variables de la marca
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
+// Arte del juego (dados, tapetes, ilustraciones): puede tener colores propios si el fichero lo declara
+// con «mchan-art» al principio. La interfaz (botones, paneles, textos) nunca.
+const art = code.filter((c) => c.text.slice(0, 400).includes('mchan-art'));
+if (art.length) warns.push(`${art.length} fichero(s) de arte con colores propios: ${art.map((c) => relative(root, c.f)).join(', ')}`);
 for (const { f, text } of code) {
+  if (art.some((a) => a.f === f)) continue;
   text.split('\n').forEach((line, i) => {
     if (line.includes('mchan-allow-color')) return;
     // Ignora comentarios de línea y anclas de URL tipo "#session="

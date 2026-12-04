@@ -667,3 +667,49 @@ input {
 [data-high-contrast] .mc-card {
   border: 2px solid var(--brand-text);
 }
+
+/* ───── Añadidos v0.2 ───── */
+
+.mc-avatar-wrap {
+  position: relative;
+  display: inline-grid;
+}
+
+.mc-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--brand-surface-alt);
+  border-radius: 50%;
+  background: var(--brand-success);
+}
+
+.mc-dot.is-off {
+  background: var(--brand-text-muted);
+}
+
+.mc-icon-btn--sm {
+  width: 36px;
+  height: 36px;
+  font-size: 0.9rem;
+}
+
+.mc-rise {
+  animation: mc-rise 0.25s ease-out both;
+}
+
+@keyframes mc-rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* Escritorio: la pantalla de entrada y la sala de espera pueden ser algo más anchas */
+@media (min-width: 900px) {
+  .mc-screen--wide {
+    max-width: 960px;
+  }
+}
