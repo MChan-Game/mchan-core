@@ -466,7 +466,7 @@ input {
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   gap: 8px;
-  margin-top: auto;
+  /* Justo debajo de las acciones, sin hueco vacío en medio */
 }
 
 .mc-quicklinks button {

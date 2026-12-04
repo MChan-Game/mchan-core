@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.3.1
+
+- Portada: los accesos (reglas, ranking, logros) van justo debajo de las acciones, sin hueco vacío.
+
 ## v0.3.0
 
 - `ResultsScreen`: piezas comunes para el final de partida, plegadas en «Ver detalles»:
