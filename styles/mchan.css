@@ -7,6 +7,9 @@
   --mc-safe-top: env(safe-area-inset-top, 0px);
   --mc-safe-bottom: env(safe-area-inset-bottom, 0px);
   --mc-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  /* QR siempre oscuro sobre claro para que lo lean todas las cámaras */
+  --mc-qr-bg: rgb(255 255 255);
+  --mc-qr-fg: rgb(0 0 0);
   color-scheme: dark;
 }
 
@@ -1336,4 +1339,54 @@ body {
   --mc-glass: var(--brand-surface);
   --mc-glass-strong: var(--brand-surface);
   --mc-hair: var(--brand-text);
+}
+
+/* Pantalla compartida (tele/PC + móviles) */
+.mc-shared__grid {
+  display: grid;
+  gap: var(--mc-gap);
+}
+
+.mc-qr {
+  display: block;
+  width: min(60vw, 260px);
+  margin: 8px auto;
+  border-radius: 12px;
+}
+
+.mc-qr__bg {
+  fill: var(--mc-qr-bg);
+}
+
+.mc-qr__fg {
+  fill: var(--mc-qr-fg);
+}
+
+.mc-shared__code {
+  font-size: clamp(2.5rem, 10vw, 5rem);
+}
+
+.mc-shared--game {
+  min-height: 100dvh;
+}
+
+@media (min-width: 900px) {
+  .mc-shared {
+    max-width: 1200px;
+  }
+
+  .mc-shared__grid {
+    grid-template-columns: minmax(320px, 1fr) 1.4fr;
+    align-items: start;
+  }
+
+  .mc-qr {
+    width: min(32vw, 360px);
+  }
+
+  .mc-shared__players {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
 }
