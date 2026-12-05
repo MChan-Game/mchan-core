@@ -1,5 +1,12 @@
 # Cambios
 
+## v0.6.0
+
+- Diseño moderno en todas las pantallas comunes: fondo con luz de marca, superficies translúcidas con desenfoque, bordes finos, sombras en capas, botones tipo píldora con degradado y brillo, pestañas segmentadas, medallas en el ranking, podio animado, hojas y avisos de cristal y entrada escalonada. Todo con variables de marca; el alto contraste quita las transparencias.
+- Nuevas variables `--mc-hair`, `--mc-glass`, `--mc-tint`, `--mc-shadow-sm/lg`, `--mc-r-sm/lg`, `--mc-ease` para que juegos y portal usen el mismo lenguaje.
+- Marca `fredolsen`: tipografía Plus Jakarta Sans, fondo más profundo y logo provisional sin solapes.
+- Entrada: con un número fijo de jugadores muestra «1 jugador» / «N jugadores».
+
 ## v0.5.0
 
 - `mchan-check` exige `PROYECTO.md` (con «Qué es», «Estado» y «Pendiente», sin textos del modelo) y que `CLAUDE.md` lo importe con `@PROYECTO.md`.

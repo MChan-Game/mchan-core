@@ -8,21 +8,26 @@
     "accent": "#e2231a",
     "accentText": "#ffffff",
     "highlight": "#ffd100",
-    "background": "#00244d",
-    "surface": "#0a3466",
-    "surfaceAlt": "#12437d",
+    "background": "#001a3a",
+    "surface": "#0b2f5e",
+    "surfaceAlt": "#164277",
     "text": "#ffffff",
-    "textMuted": "#b9cbe3",
+    "textMuted": "#a9bedb",
     "danger": "#ff5a4f",
     "success": "#34c46b"
   },
   "fonts": {
-    "display": "'Oswald', system-ui, sans-serif",
-    "body": "'Open Sans', system-ui, sans-serif",
-    "googleFonts": "Oswald:wght@500;700&family=Open+Sans:wght@400;600;700"
+    "display": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "body": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "googleFonts": "Plus+Jakarta+Sans:wght@400;500;600;700;800"
   },
-  "radius": "14px",
-  "languages": ["es", "en", "de", "pt"],
+  "radius": "16px",
+  "languages": [
+    "es",
+    "en",
+    "de",
+    "pt"
+  ],
   "defaultLanguage": "es",
   "games": "*",
   "features": {

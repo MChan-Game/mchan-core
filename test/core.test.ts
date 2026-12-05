@@ -43,7 +43,7 @@ describe('marcas', () => {
     const v = brandCssVars(getBrand('fredolsen'));
     expect(v['--brand-primary']).toBe(getBrand('fredolsen').colors.primary);
     expect(v['--brand-accent-text']).toBeDefined();
-    expect(v['--brand-font-display']).toContain('Oswald');
+    expect(v['--brand-font-display']).toContain('Plus Jakarta Sans');
   });
 });
 
