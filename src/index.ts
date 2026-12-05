@@ -5,3 +5,4 @@ export * from './filter/index.js';
 export * from './contract/index.js';
 export * from './ranking/index.js';
 export * from './sdk/index.js';
+export { SPANISH_RANKS, SPANISH_SUITS, type SpanishSuit } from './cards/spanish.js';

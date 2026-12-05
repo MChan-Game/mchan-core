@@ -17,6 +17,7 @@ Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, es
 - `src/sdk` — `getSession`, `portalUrl`, `backToPortal`, `fetchRanking`, `fetchAchievements`.
 - `src/server` — `createPortalClient().reportResult()`, `verifySession`.
 - `src/react` — `MchanProvider`, `useMchan`, `GameShell` (rules, settings, hideHeader, headerExtra), `EntryScreen` (cover, onQuick/onCreate/onJoin/onSolo, extraActions, extra), `WaitingRoom`, `GameScreen`, `ResultsScreen` (ranking, achievements, stats, highlights, shareText), `toast`/`Toaster`, `Button`…
+- `src/cards` (`SpanishSuit`, `SPANISH_SUITS`, `SPANISH_RANKS`) y `src/react/SpanishCard.tsx` — baraja española en SVG para juegos de cartas (arte `mchan-art`).
 - `src/i18n`, `src/filter`, `src/ranking` (ELO), `styles/mchan.css` (clases `mc-*`).
 - `bin/mchan-check.mjs` — comprobador del estándar (game.json, core, colores salvo ficheros `mchan-art`, idiomas, workspaces).
 - `claude/skills/nuevo-juego` — copia antigua; la oficial está en MChan-Game/mchan-claude.
