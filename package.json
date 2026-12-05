@@ -1,6 +1,6 @@
 {
   "name": "@mchan/core",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Núcleo común de los juegos MChan: marca blanca, pantallas comunes, idiomas, filtro de chat y SDK de plataforma",
   "type": "module",
   "license": "UNLICENSED",
@@ -43,6 +43,7 @@
     "test": "npm run brands && vitest run"
   },
   "dependencies": {
+    "qrcode-generator": "^1.4.4",
     "zod": "^3.23.8"
   },
   "peerDependencies": {

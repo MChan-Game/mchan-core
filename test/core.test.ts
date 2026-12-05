@@ -140,3 +140,19 @@ describe('sesión y resultados', () => {
     expect((sent!.init.headers as Record<string, string>).authorization).toBe('Bearer k');
   });
 });
+
+describe('pantalla compartida', () => {
+  it('joinUrl arma el enlace de unión', async () => {
+    const { joinUrl } = await import('../src/sdk/index.js');
+    expect(joinUrl('ab12', { base: 'https://juego.mchan.es/regata/' })).toBe('https://juego.mchan.es/regata/?join=AB12');
+    expect(joinUrl('XY', { base: 'https://a.es/', param: 'sala' })).toBe('https://a.es/?sala=XY');
+    expect(joinUrl('XY', { base: '/juego' })).toBe('/juego?join=XY');
+  });
+  it('qrMatrix genera un QR cuadrado con los marcadores de esquina', async () => {
+    const { qrMatrix } = await import('../src/react/qr.js');
+    const m = qrMatrix('https://juego.mchan.es/?join=AB12');
+    expect(m.length).toBeGreaterThanOrEqual(21);
+    expect(m.every((r) => r.length === m.length)).toBe(true);
+    expect(m[0].slice(0, 7).every(Boolean)).toBe(true);
+  });
+});

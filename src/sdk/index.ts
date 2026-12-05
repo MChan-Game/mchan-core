@@ -116,3 +116,14 @@ export async function fetchAchievements(gameId: string, playerId: string): Promi
     return [];
   }
 }
+
+/**
+ * Enlace para que un móvil se una a la sala (QR de la pantalla compartida y botón «Invitar»).
+ * Por defecto: la página actual con `?join=CÓDIGO`. `param` permite otro nombre (p. ej. `sala`).
+ */
+export function joinUrl(code: string, opts: { base?: string; param?: string } = {}): string {
+  const base = opts.base ?? (typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '/');
+  const url = new URL(base, 'http://x');
+  url.searchParams.set(opts.param ?? 'join', code.toUpperCase());
+  return /^https?:/i.test(base) ? url.toString() : `${url.pathname}${url.search}`;
+}

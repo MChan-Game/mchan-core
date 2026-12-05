@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.8.0
+
+- Modo pantalla compartida (TV + móviles): `SharedScreen` en `@mchan/core/react` (código grande, QR, jugadores conectados, «Empezar» solo con conexión; en `playing`/`results` pinta los `children` del juego). `QrCode`/`qrMatrix` (SVG, dependencia `qrcode-generator`) y `joinUrl(code, { base, param })` en `@mchan/core`. Textos `shared.*` en es/en/de/pt. Primer usuario: Regata.
+
 ## v0.7.0
 
 - Baraja española para juegos de cartas: `SpanishCard` en `@mchan/core/react` (SVG propio: marco con pintas, oros/copas/espadas/bastos y figuras) y `SpanishSuit`, `SPANISH_SUITS`, `SPANISH_RANKS` en `@mchan/core`. Nació en La Pocha 2.0.
