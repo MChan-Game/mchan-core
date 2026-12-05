@@ -7,7 +7,7 @@
 Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, estilos, pantallas comunes en React, idiomas, filtro de contenido, contrato portal–juego, SDK y cliente de servidor. **Cualquier cambio afecta a todos.**
 
 - **Repositorio:** MChan-Game/mchan-core — **público temporalmente** (plan Free de GitHub); al pasar a GitHub Team volver a privado, crear el secreto `MCHAN_CORE_TOKEN` y la regla `mchan-standard`.
-- **Versión:** v0.4.0 (etiquetas v0.2.1, v0.3.0, v0.3.1, v0.4.0). Historial en `CHANGELOG.md`.
+- **Versión:** v0.5.0 (etiquetas v0.2.1 … v0.5.0). Historial en `CHANGELOG.md`.
 - Se instala con `npm install github:MChan-Game/mchan-core#vX.Y.Z` (actualiza el lockfile).
 
 ## Qué contiene
@@ -30,4 +30,4 @@ Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, es
 - [ ] Volver a privado (GitHub Team).
 - [ ] Texto del botón «solo» configurable (hoy siempre «Contra la máquina»; los juegos de un jugador usan `extraActions`).
 - [ ] Cronología/repetición de partidas comunes.
-- [ ] `mchan-check` podría exigir `PROYECTO.md`.
+- [x] `mchan-check` exige `PROYECTO.md` (v0.5.0).

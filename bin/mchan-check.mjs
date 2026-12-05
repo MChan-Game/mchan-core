@@ -84,6 +84,20 @@ else {
 // 6. CLAUDE.md con las normas
 if (!existsSync(join(root, 'CLAUDE.md'))) fail('Falta CLAUDE.md (cópialo de mchan-game-template)');
 
+// 7. Ficha del proyecto (PROYECTO.md) importada desde CLAUDE.md
+const ficha = join(root, 'PROYECTO.md');
+if (!existsSync(ficha)) fail('Falta PROYECTO.md (ficha del proyecto: cópiala de mchan-game-template y rellénala)');
+else {
+  const txt = readFileSync(ficha, 'utf8');
+  for (const sec of ['Qué es', 'Estado', 'Pendiente'])
+    if (!new RegExp('^## +' + sec, 'm').test(txt)) fail(`PROYECTO.md sin la sección «## ${sec}»`);
+  // La plantilla (id mi-juego) es la única que puede dejar el modelo sin rellenar
+  const id = existsSync(join(root, 'game.json')) ? readJson('game.json').id : '';
+  if (id !== 'mi-juego' && /\(Una o dos frases|<nombre>|<id>/.test(txt)) fail('PROYECTO.md sin rellenar (quedan textos del modelo)');
+}
+if (existsSync(join(root, 'CLAUDE.md')) && !readFileSync(join(root, 'CLAUDE.md'), 'utf8').includes('@PROYECTO.md'))
+  fail('CLAUDE.md no importa la ficha: añade «@PROYECTO.md»');
+
 for (const w of warns) console.warn(`⚠  ${w}`);
 if (errors.length) {
   console.error(`\n✖ El juego no cumple el estándar MChan (${errors.length}):\n`);

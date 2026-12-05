@@ -1,6 +1,6 @@
 {
   "name": "@mchan/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Núcleo común de los juegos MChan: marca blanca, pantallas comunes, idiomas, filtro de chat y SDK de plataforma",
   "type": "module",
   "license": "UNLICENSED",

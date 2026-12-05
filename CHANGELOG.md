@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.5.0
+
+- `mchan-check` exige `PROYECTO.md` (con «Qué es», «Estado» y «Pendiente», sin textos del modelo) y que `CLAUDE.md` lo importe con `@PROYECTO.md`.
+
 ## v0.4.0
 
 - Avisos comunes: `toast(texto, { icon, kind })`. Los pinta `GameShell` debajo de la cabecera, con el estilo de la marca. Los juegos no deben tener avisos propios.
