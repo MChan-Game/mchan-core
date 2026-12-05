@@ -98,7 +98,7 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
       <div className="mc-center">
         <h1 className="mc-title">{gameName}</h1>
         <p className="mc-muted">{manifest.description[lang]}</p>
-        <p className="mc-small mc-muted">{min === max ? `${min}` : t('entry.players', { min, max })}</p>
+        <p className="mc-small mc-muted">{min === max ? t(min === 1 ? 'entry.onePlayer' : 'entry.playersN', { n: min }) : t('entry.players', { min, max })}</p>
       </div>
 
       {player ?? (

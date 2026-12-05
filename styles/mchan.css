@@ -868,3 +868,472 @@ input {
     display: block;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v0.6 · Diseño moderno: superficies translúcidas, bordes finos,
+   sombras suaves en capas, degradados de marca y microanimaciones.
+   Todo sale de las variables de la marca: vale para cualquier cliente.
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  --mc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mc-hair: color-mix(in srgb, var(--brand-text) 10%, transparent);
+  --mc-hair-strong: color-mix(in srgb, var(--brand-text) 18%, transparent);
+  --mc-glass: color-mix(in srgb, var(--brand-surface) 72%, transparent);
+  --mc-glass-strong: color-mix(in srgb, var(--brand-surface) 88%, transparent);
+  --mc-tint: color-mix(in srgb, var(--brand-text) 6%, transparent);
+  --mc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.18), 0 2px 8px rgb(0 0 0 / 0.12);
+  --mc-shadow: 0 2px 6px rgb(0 0 0 / 0.16), 0 12px 32px rgb(0 0 0 / 0.22);
+  --mc-shadow-lg: 0 8px 20px rgb(0 0 0 / 0.2), 0 30px 60px rgb(0 0 0 / 0.3);
+  --mc-glow-accent: 0 8px 24px color-mix(in srgb, var(--brand-accent) 45%, transparent);
+  --mc-r-sm: calc(var(--brand-radius) * 0.7);
+  --mc-r-lg: calc(var(--brand-radius) * 1.45);
+}
+
+/* Fondo con luz de marca (dos focos suaves) en lugar de un color plano */
+body {
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--brand-primary) 70%, transparent), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, color-mix(in srgb, var(--brand-accent) 16%, transparent), transparent 65%),
+    var(--brand-background);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-highlight) 40%, transparent);
+}
+
+/* ───── Tipografía ───── */
+
+.mc-title {
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.mc-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+.mc-prose h3,
+.mc-sheet__head h2,
+.mc-winner {
+  letter-spacing: -0.01em;
+}
+
+/* ───── Cabecera translúcida ───── */
+
+.mc-header {
+  background: color-mix(in srgb, var(--brand-primary) 78%, transparent);
+  border-bottom: 1px solid var(--mc-hair);
+  box-shadow: none;
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+
+.mc-gamebar {
+  background: var(--mc-glass);
+  border-bottom: 1px solid var(--mc-hair);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ───── Botones ───── */
+
+.mc-btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.25s var(--mc-ease),
+    box-shadow 0.25s var(--mc-ease),
+    background-color 0.2s,
+    filter 0.2s;
+}
+
+.mc-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.mc-btn--primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-accent) 85%, var(--brand-highlight)), var(--brand-accent) 55%);
+  box-shadow: var(--mc-glow-accent), inset 0 1px 0 color-mix(in srgb, var(--brand-accent-text) 25%, transparent);
+}
+
+/* Brillo que cruza el botón principal al aparecer */
+.mc-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--brand-accent-text) 28%, transparent) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: mc-shine 2.8s var(--mc-ease) 0.6s 1 both;
+  pointer-events: none;
+}
+
+.mc-btn--secondary {
+  background: var(--mc-tint);
+  border-color: var(--mc-hair-strong);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.mc-btn--ghost {
+  border-color: var(--mc-hair-strong);
+  color: var(--brand-text);
+}
+
+@media (hover: hover) {
+  .mc-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .mc-btn--primary:hover:not(:disabled) {
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-accent) 55%, transparent);
+  }
+  .mc-btn--secondary:hover:not(:disabled),
+  .mc-btn--ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--brand-text) 10%, transparent);
+  }
+  .mc-icon-btn:hover {
+    background: color-mix(in srgb, var(--brand-text) 14%, transparent);
+  }
+}
+
+.mc-icon-btn {
+  border: 1px solid var(--mc-hair);
+  background: var(--mc-tint);
+  transition: background-color 0.2s, transform 0.2s var(--mc-ease);
+}
+
+.mc-icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* ───── Formularios ───── */
+
+.mc-input {
+  border: 1px solid var(--mc-hair-strong);
+  border-radius: var(--mc-r-sm);
+  background: color-mix(in srgb, var(--brand-background) 55%, transparent);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.mc-input::placeholder {
+  color: color-mix(in srgb, var(--brand-text) 45%, transparent);
+}
+
+.mc-input:focus {
+  border-color: var(--brand-highlight);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-highlight) 22%, transparent);
+}
+
+.mc-chip {
+  border: 1px solid var(--mc-hair-strong);
+  border-radius: var(--mc-r-sm);
+  background: var(--mc-tint);
+  transition: transform 0.2s var(--mc-ease), border-color 0.2s, background-color 0.2s;
+}
+
+.mc-chip:active {
+  transform: scale(0.94);
+}
+
+.mc-chip.is-active {
+  border-color: var(--brand-highlight);
+  background: color-mix(in srgb, var(--brand-highlight) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-highlight) 18%, transparent);
+}
+
+/* ───── Tarjetas y listas ───── */
+
+.mc-card,
+.mc-player {
+  border: 1px solid var(--mc-hair);
+  border-radius: var(--mc-r-lg);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-text) 5%, transparent), transparent 60%),
+    var(--mc-glass);
+  box-shadow: var(--mc-shadow-sm);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.mc-list__item,
+.mc-ach,
+.mc-highlights li,
+.mc-statcard {
+  border: 1px solid var(--mc-hair);
+  border-radius: var(--mc-r-sm);
+  background: var(--mc-tint);
+}
+
+.mc-list__item.is-me {
+  outline: 0;
+  border-color: var(--brand-highlight);
+  background: color-mix(in srgb, var(--brand-highlight) 12%, transparent);
+}
+
+/* Los tres primeros del ranking con medalla de color */
+.mc-list__item:nth-child(-n + 3) .mc-rank {
+  display: inline-grid;
+  width: 1.9em;
+  height: 1.9em;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--brand-background);
+  font-size: 0.8rem;
+}
+.mc-list__item:nth-child(1) .mc-rank {
+  background: var(--brand-highlight);
+}
+.mc-list__item:nth-child(2) .mc-rank {
+  background: color-mix(in srgb, var(--brand-text) 75%, transparent);
+}
+.mc-list__item:nth-child(3) .mc-rank {
+  background: color-mix(in srgb, var(--brand-highlight) 55%, var(--brand-accent));
+}
+
+.mc-avatar {
+  background: linear-gradient(135deg, var(--brand-surface-alt), var(--brand-primary));
+  box-shadow: inset 0 0 0 1px var(--mc-hair-strong);
+}
+
+.mc-badge {
+  padding: 4px 10px;
+  border: 1px solid var(--mc-hair-strong);
+  background: color-mix(in srgb, var(--brand-primary) 70%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.mc-ach:not(.is-locked) {
+  border-color: color-mix(in srgb, var(--brand-highlight) 35%, transparent);
+}
+
+.mc-ach.is-locked {
+  filter: grayscale(1);
+}
+
+/* ───── Pestañas segmentadas ───── */
+
+.mc-tabs {
+  border: 1px solid var(--mc-hair);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-background) 50%, transparent);
+}
+
+.mc-tab {
+  border-radius: 999px;
+  color: var(--brand-text-muted);
+  transition: background-color 0.25s var(--mc-ease), color 0.2s;
+}
+
+.mc-tab[aria-selected='true'] {
+  background: var(--brand-text);
+  color: var(--brand-background);
+  box-shadow: var(--mc-shadow-sm);
+}
+
+/* ───── Entrada ───── */
+
+.mc-entry__cover {
+  position: relative;
+  border: 1px solid var(--mc-hair);
+  border-radius: var(--mc-r-lg);
+  background:
+    radial-gradient(80% 90% at 85% 10%, color-mix(in srgb, var(--brand-accent) 40%, transparent), transparent 60%),
+    radial-gradient(70% 80% at 10% 100%, color-mix(in srgb, var(--brand-highlight) 22%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--brand-primary), var(--brand-surface));
+  box-shadow: var(--mc-shadow);
+}
+
+.mc-entry__cover--logo {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mc-entry__icon {
+  filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.35));
+  animation: mc-float 5s ease-in-out infinite;
+}
+
+.mc-quicklinks button {
+  border: 1px solid var(--mc-hair);
+  border-radius: var(--mc-r-lg);
+  background: var(--mc-glass);
+  color: var(--brand-text);
+  transition: transform 0.2s var(--mc-ease), background-color 0.2s;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.mc-quicklinks button:active {
+  transform: scale(0.95);
+}
+
+.mc-actions--sticky {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--brand-background) 92%, transparent) 35%);
+}
+
+/* Entrada escalonada de los bloques de cada pantalla */
+.mc-screen > * {
+  animation: mc-rise 0.5s var(--mc-ease) both;
+}
+.mc-screen > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.mc-screen > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.mc-screen > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.mc-screen > :nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+
+/* ───── Sala de espera y resultados ───── */
+
+.mc-roomcode {
+  background: linear-gradient(90deg, var(--brand-highlight), color-mix(in srgb, var(--brand-highlight) 55%, var(--brand-accent)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+
+.mc-winner {
+  font-weight: 800;
+}
+
+.mc-podium__block {
+  border: 1px solid var(--mc-hair);
+  border-bottom: 0;
+  border-radius: var(--mc-r-sm) var(--mc-r-sm) 0 0;
+  background: linear-gradient(180deg, var(--brand-surface-alt), color-mix(in srgb, var(--brand-surface-alt) 40%, transparent));
+  font-weight: 800;
+  transform-origin: bottom;
+  animation: mc-grow 0.7s var(--mc-ease) both;
+}
+
+.mc-podium__step--1 .mc-podium__block {
+  background: linear-gradient(180deg, var(--brand-highlight), color-mix(in srgb, var(--brand-highlight) 50%, var(--brand-accent)));
+  color: var(--brand-background);
+  box-shadow: 0 -6px 30px color-mix(in srgb, var(--brand-highlight) 35%, transparent);
+  animation-delay: 0.25s;
+}
+
+.mc-podium__step--2 .mc-podium__block {
+  animation-delay: 0.1s;
+}
+
+.mc-podium__step--3 .mc-podium__block {
+  animation-delay: 0.15s;
+}
+
+/* ───── Hojas y avisos ───── */
+
+.mc-sheet-backdrop {
+  background: color-mix(in srgb, var(--brand-background) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.mc-sheet {
+  border: 1px solid var(--mc-hair);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--mc-glass-strong);
+  box-shadow: var(--mc-shadow-lg);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  animation: mc-up 0.38s var(--mc-ease);
+}
+
+.mc-sheet__grip {
+  background: var(--mc-hair-strong);
+}
+
+@media (min-width: 640px) {
+  .mc-sheet {
+    border-bottom: 1px solid var(--mc-hair);
+    border-radius: 28px;
+    animation: mc-zoom 0.3s var(--mc-ease);
+  }
+}
+
+.mc-toast {
+  border: 1px solid var(--mc-hair-strong);
+  border-radius: 999px;
+  background: var(--mc-glass-strong);
+  box-shadow: var(--mc-shadow);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: mc-drop 0.4s var(--mc-ease) both;
+}
+
+.mc-toast--success {
+  box-shadow: var(--mc-shadow), inset 3px 0 0 var(--brand-success);
+}
+
+.mc-toast--error {
+  box-shadow: var(--mc-shadow), inset 3px 0 0 var(--brand-danger);
+}
+
+/* ───── Animaciones ───── */
+
+@keyframes mc-rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes mc-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes mc-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes mc-zoom {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-drop {
+  from {
+    transform: translateY(-10px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+/* Alto contraste: sin transparencias */
+[data-high-contrast] {
+  --mc-glass: var(--brand-surface);
+  --mc-glass-strong: var(--brand-surface);
+  --mc-hair: var(--brand-text);
+}
