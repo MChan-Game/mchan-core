@@ -17,3 +17,4 @@ export {
   type WaitingRoomProps,
 } from './screens.js';
 export { toast, Toaster, type Toast } from './toast.js';
+export { SpanishCard } from './SpanishCard.js';

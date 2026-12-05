@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.7.0
+
+- Baraja española para juegos de cartas: `SpanishCard` en `@mchan/core/react` (SVG propio: marco con pintas, oros/copas/espadas/bastos y figuras) y `SpanishSuit`, `SPANISH_SUITS`, `SPANISH_RANKS` en `@mchan/core`. Nació en La Pocha 2.0.
+
 ## v0.6.0
 
 - Diseño moderno en todas las pantallas comunes: fondo con luz de marca, superficies translúcidas con desenfoque, bordes finos, sombras en capas, botones tipo píldora con degradado y brillo, pestañas segmentadas, medallas en el ranking, podio animado, hojas y avisos de cristal y entrada escalonada. Todo con variables de marca; el alto contraste quita las transparencias.
