@@ -26,6 +26,26 @@ Hace que Claude cree siempre los juegos desde la plantilla y siga el estándar. 
 mkdir -p ~/.claude/skills/nuevo-juego && cp claude/skills/nuevo-juego/SKILL.md ~/.claude/skills/nuevo-juego/
 ```
 
+## Busca Rivales (obligatorio en juegos multijugador)
+
+Botón común de la entrada (modo `quick`) que junta a los jugadores del barco que quieren jugar con desconocidos, sin crear sala. Las salas con código quedan para jugar con amigos y familia. Cada barco tiene su propio servidor del juego en su red interna, así que una cola solo reúne a gente del mismo barco.
+
+1. `game.json`: añade `"quick"` a `modes` y, si quieres, `"matchmaking": { "waitMinutes": 3, "gatherSeconds": 10, "bots": true }` (espera máxima, margen para que lleguen más al alcanzar el mínimo, y si se ofrece jugar con bots al agotarse la espera).
+2. Servidor (`@mchan/core/server`):
+   ```ts
+   const opts = matchmakingOptions(manifest);
+   const mm = createMatchmaker<Jugador>({
+     ...opts,
+     onMatch: (jugadores) => crearSalaYEmpezar(jugadores),
+     onTimeout: (j) => emitir(j, 'search:timeout'),
+     onUpdate: (_k, estado, jugadores) => jugadores.forEach((j) => emitir(j, 'search:status', estado)),
+   });
+   // al pulsar el botón: mm.join(jugador) · al cancelar o desconectarse: mm.leave(jugador.id)
+   ```
+3. Cliente: `EntryScreen onQuick` envía la búsqueda y, mientras dura, muestra `SearchScreen` (`waiting`, `startsAt`, `until`, `players`, `timedOut`, `onCancel`, `onRetry`, `onBots`). Al formarse la partida, la sala arranca sola: sin sala de espera ni anfitrión.
+
+El mínimo es el de `players.min` (al menos 2) y la partida arranca al llenar `players.max` o al acabar el margen. `mchan-check` avisa si un juego multijugador con servidor no tiene el modo `quick`.
+
 ## Añadir un cliente (marca blanca)
 
 1. Copia `brands/mchan` a `brands/<cliente>` y cambia `brand.json` (el `id` debe coincidir con la carpeta) y los logos SVG.

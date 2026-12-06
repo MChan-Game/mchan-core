@@ -114,7 +114,7 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
       <div className="mc-actions">
         {has('quick', onQuick) && (
           <Button variant="primary" block disabled={busy} onClick={onQuick}>
-            ⚡ {t('entry.quick')}
+            🔎 {t('entry.quick')}
           </Button>
         )}
         {has('create', onCreate) && (

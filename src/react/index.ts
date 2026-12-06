@@ -18,5 +18,6 @@ export {
 } from './screens.js';
 export { toast, Toaster, type Toast } from './toast.js';
 export { SpanishCard } from './SpanishCard.js';
+export { SearchScreen, type SearchScreenProps } from './SearchScreen.js';
 export { SharedScreen, type SharedScreenPhase, type SharedScreenProps } from './SharedScreen.js';
 export { QrCode, qrMatrix } from './qr.js';

@@ -56,3 +56,5 @@ export function createPortalClient(opts: PortalClientOptions) {
     },
   };
 }
+
+export { createMatchmaker, matchmakingOptions, type Matchmaker, type MatchmakerOptions, type SearchStatus } from './matchmaker.js';

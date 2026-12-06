@@ -18,6 +18,9 @@ if (!existsSync(join(root, 'game.json'))) fail('Falta game.json en la raíz');
 else {
   const r = gameManifestSchema.safeParse(readJson('game.json'));
   if (!r.success) for (const i of r.error.issues) fail(`game.json → ${i.path.join('.') || '(raíz)'}: ${i.message}`);
+  // Busca Rivales: obligatorio en los juegos de varios jugadores con servidor
+  else if (r.data.server && r.data.players.max > 1 && !r.data.modes.includes('quick'))
+    warns.push('game.json: los juegos multijugador deben ofrecer «Busca Rivales» (modo "quick", ver README del core)');
 }
 
 // 2. Usa @mchan/core
