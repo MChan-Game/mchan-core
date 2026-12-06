@@ -28,6 +28,14 @@ export const gameManifestSchema = z.object({
   chat: z.boolean().default(false),
   /** ¿Tiene servidor propio? Sin él, sus resultados no entran en rankings competitivos */
   server: z.boolean().default(false),
+  /** «Busca Rivales» (modo quick): espera, margen para que lleguen más y si se ofrecen bots */
+  matchmaking: z
+    .object({
+      waitMinutes: z.number().positive().max(60).default(3),
+      gatherSeconds: z.number().min(0).max(120).default(10),
+      bots: z.boolean().default(false),
+    })
+    .default({}),
 });
 export type GameManifest = z.infer<typeof gameManifestSchema>;
 

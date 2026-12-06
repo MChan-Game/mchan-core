@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.9.0
+
+- «Busca Rivales» (antes «Jugar ya»): empareja a los jugadores del barco sin crear sala y arranca la partida sola. `createMatchmaker` y `matchmakingOptions` en `@mchan/core/server` (colas por clave, mínimo/máximo del `game.json`, margen para que lleguen más, espera máxima y aviso al agotarse). `SearchScreen` en `@mchan/core/react` (radar, cuántos buscan, cuenta atrás, cancelar, seguir buscando o jugar con bots). `game.json` acepta `matchmaking: { waitMinutes, gatherSeconds, bots }` (opcional). Textos `search.*` en es/en/de/pt. `mchan-check` avisa si un juego multijugador con servidor no ofrece el modo `quick`.
+
 ## v0.8.0
 
 - Modo pantalla compartida (TV + móviles): `SharedScreen` en `@mchan/core/react` (código grande, QR, jugadores conectados, «Empezar» solo con conexión; en `playing`/`results` pinta los `children` del juego). `QrCode`/`qrMatrix` (SVG, dependencia `qrcode-generator`) y `joinUrl(code, { base, param })` en `@mchan/core`. Textos `shared.*` en es/en/de/pt. Primer usuario: Regata.
