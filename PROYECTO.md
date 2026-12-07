@@ -7,7 +7,7 @@
 Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, estilos, pantallas comunes en React, idiomas, filtro de contenido, contrato portal–juego, SDK y cliente de servidor. **Cualquier cambio afecta a todos.**
 
 - **Repositorio:** MChan-Game/mchan-core — **público temporalmente** (plan Free de GitHub); al pasar a GitHub Team volver a privado, crear el secreto `MCHAN_CORE_TOKEN` y la regla `mchan-standard`.
-- **Versión:** v0.9.0 (etiquetas v0.2.1 … v0.9.0). Historial en `CHANGELOG.md`.
+- **Versión:** v0.10.0 (etiquetas v0.2.1 … v0.10.0). Historial en `CHANGELOG.md`.
 - Se instala con `npm install github:MChan-Game/mchan-core#vX.Y.Z` (actualiza el lockfile).
 
 ## Qué contiene
@@ -19,6 +19,7 @@ Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, es
 - `src/react` — `MchanProvider`, `useMchan`, `GameShell` (rules, settings, hideHeader, headerExtra), `EntryScreen` (cover, onQuick/onCreate/onJoin/onSolo, extraActions, extra), `WaitingRoom`, `SearchScreen`, `GameScreen`, `ResultsScreen` (ranking, achievements, stats, highlights, shareText), `toast`/`Toaster`, `Button`…
 - `src/react/SharedScreen.tsx` — modo pantalla compartida (tele/PC no jugadora + móviles): código, QR (`QrCode`), jugadores, empezar y sitio para la partida; `joinUrl` en `src/sdk`.
 - `src/cards` (`SpanishSuit`, `SPANISH_SUITS`, `SPANISH_RANKS`) y `src/react/SpanishCard.tsx` — baraja española en SVG para juegos de cartas (arte `mchan-art`).
+- `src/venue` — uso de la marca (barco, vehículo, hotel, local, evento o propio): vocabulario en los cuatro idiomas y conexión. Los textos usan `{@site}`, `{@thisSession}`…
 - `src/i18n`, `src/filter`, `src/ranking` (ELO), `styles/mchan.css` (clases `mc-*`).
 - `bin/mchan-check.mjs` — comprobador del estándar (game.json, core, colores salvo ficheros `mchan-art`, idiomas, workspaces).
 - `claude/skills/nuevo-juego` — copia antigua; la oficial está en MChan-Game/mchan-claude.
