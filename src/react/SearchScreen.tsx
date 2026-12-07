@@ -26,7 +26,7 @@ export interface SearchScreenProps {
 const seconds = (at: number | null | undefined, now: number) => (at ? Math.max(0, Math.ceil((at - now) / 1000)) : 0);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-/** «Busca Rivales»: espera común mientras el servidor junta jugadores del barco */
+/** «Busca Rivales»: espera común mientras el servidor junta jugadores de la instalación */
 export function SearchScreen({ waiting, min, startsAt, until, players, timedOut, onCancel, onRetry, onBots }: SearchScreenProps) {
   const { t, manifest } = useMchan();
   const [now, setNow] = useState(() => Date.now());

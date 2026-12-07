@@ -36,6 +36,10 @@
     "prizes": true,
     "emailAccounts": true
   },
+  "venue": {
+    "kind": "ship",
+    "connectivity": "intermittent"
+  },
   "legal": {
     "privacyUrl": "",
     "contact": ""

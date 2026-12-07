@@ -1,5 +1,6 @@
 import { LANGS, type Lang } from './langs.js';
 import { CORE_MESSAGES } from './messages.js';
+import { venueVars, type Venue } from '../venue/index.js';
 
 export { LANGS, LANG_NAMES, isLang, browserLang, type Lang } from './langs.js';
 export { CORE_MESSAGES, type CoreKey, type Messages } from './messages.js';
@@ -9,15 +10,18 @@ export type GameMessages = Record<Lang, Record<string, string>>;
 export type Vars = Record<string, string | number>;
 export type Translate = (key: string, vars?: Vars) => string;
 
-const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s);
+// {nombre} o, para el vocabulario del uso, {@site} / {@site_}
+const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(@?\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s);
 
 /**
  * Traductor que mezcla los textos del core con los del juego (los del juego ganan).
  * Si falta una clave cae al español y, si tampoco está, devuelve la clave.
+ * `venue` (el uso de la marca) rellena `{@site}`, `{@thisSession}`…; sin él, vocabulario de barco.
  */
-export function createTranslator(lang: Lang, game?: Partial<GameMessages>): Translate {
+export function createTranslator(lang: Lang, game?: Partial<GameMessages>, venue?: Venue): Translate {
   const dict: Record<string, string> = { ...CORE_MESSAGES.es, ...game?.es, ...CORE_MESSAGES[lang], ...game?.[lang] };
-  return (key, vars) => fill(dict[key] ?? key, vars);
+  const terms = venueVars(venue, lang);
+  return (key, vars) => fill(dict[key] ?? key, { ...terms, ...vars });
 }
 
 /** Claves que faltan en algún idioma respecto a la unión de todos. Vacío = completo */

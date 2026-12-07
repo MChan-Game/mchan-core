@@ -1,5 +1,11 @@
 # Cambios
 
+## v0.10.0
+
+- **Uso genérico:** el portal ya no es solo para barcos. Cada marca lleva `venue` (opcional): tipo de instalación (`ship`, `vehicle`, `hotel`, `venue`, `event`, `custom`), conexión (`intermittent`, `online`, `cloud`) y palabras propias por idioma. `VENUE_PRESETS` trae el vocabulario de cada tipo en es/en/de/pt (instalación, identificador, sesión, «esta sesión», «de aquí», jugador, personal); `venueTerms`, `venueVars`, `venueOf` y `missingVenueTerms` en `@mchan/core`.
+- Los textos usan `{@site}`, `{@thisSession}`, `{@here}`… (con `_` al final, en minúscula salvo en alemán). `createTranslator(lang, juego, venue)` los rellena y `MchanProvider` pasa el `venue` de la marca. `ranking.voyage` y `search.onboard` ya no dicen «barco» ni «travesía» a mano.
+- Compatible: sin `venue` todo sigue siendo de barco. Los nombres del contrato (`voyageId`, ámbito `voyage`, `features.voyages`) no cambian; ahora significan «sesión». `fredolsen` declara `venue: ship`.
+
 ## v0.9.0
 
 - «Busca Rivales» (antes «Jugar ya»): empareja a los jugadores del barco sin crear sala y arranca la partida sola. `createMatchmaker` y `matchmakingOptions` en `@mchan/core/server` (colas por clave, mínimo/máximo del `game.json`, margen para que lleguen más, espera máxima y aviso al agotarse). `SearchScreen` en `@mchan/core/react` (radar, cuántos buscan, cuenta atrás, cancelar, seguir buscando o jugar con bots). `game.json` acepta `matchmaking: { waitMinutes, gatherSeconds, bots }` (opcional). Textos `search.*` en es/en/de/pt. `mchan-check` avisa si un juego multijugador con servidor no ofrece el modo `quick`.

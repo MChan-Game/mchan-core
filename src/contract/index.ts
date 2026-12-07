@@ -48,7 +48,7 @@ export const sessionSchema = z.object({
   guest: z.boolean(),
   lang: z.enum(LANGS),
   brand: z.string().min(1),
-  /** Travesía abierta en el momento de entrar (null si no hay) */
+  /** Sesión abierta al entrar (travesía, trayecto, semana… según el uso; null si no hay). El nombre se mantiene por compatibilidad */
   voyageId: z.string().nullable().default(null),
   /** Caducidad en ms desde 1970 */
   exp: z.number().int(),

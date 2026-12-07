@@ -2,8 +2,8 @@ import type { GameManifest } from '../contract/index.js';
 
 /**
  * «Busca Rivales»: junta a los jugadores que pulsan el botón y arranca la partida sola.
- * Cada barco tiene su propio servidor en su red interna, así que todos los de una cola
- * están en el mismo barco. `key` separa colas dentro del juego (p. ej. variantes).
+ * Cada instalación (barco, hotel…) tiene su propio servidor, así que todos los de una cola
+ * están en la misma. `key` separa colas dentro del juego (p. ej. variantes).
  */
 
 export interface SearchStatus {

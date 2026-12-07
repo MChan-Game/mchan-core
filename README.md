@@ -28,7 +28,7 @@ mkdir -p ~/.claude/skills/nuevo-juego && cp claude/skills/nuevo-juego/SKILL.md ~
 
 ## Busca Rivales (obligatorio en juegos multijugador)
 
-Botón común de la entrada (modo `quick`) que junta a los jugadores del barco que quieren jugar con desconocidos, sin crear sala. Las salas con código quedan para jugar con amigos y familia. Cada barco tiene su propio servidor del juego en su red interna, así que una cola solo reúne a gente del mismo barco.
+Botón común de la entrada (modo `quick`) que junta a los jugadores de la instalación (barco, hotel…) que quieren jugar con desconocidos, sin crear sala. Las salas con código quedan para jugar con amigos y familia. Cada barco tiene su propio servidor del juego en su red interna, así que una cola solo reúne a gente del mismo barco.
 
 1. `game.json`: añade `"quick"` a `modes` y, si quieres, `"matchmaking": { "waitMinutes": 3, "gatherSeconds": 10, "bots": true }` (espera máxima, margen para que lleguen más al alcanzar el mínimo, y si se ofrece jugar con bots al agotarse la espera).
 2. Servidor (`@mchan/core/server`):
@@ -48,11 +48,15 @@ El mínimo es el de `players.min` (al menos 2) y la partida arranca al llenar `p
 
 ## Añadir un cliente (marca blanca)
 
-1. Copia `brands/mchan` a `brands/<cliente>` y cambia `brand.json` (el `id` debe coincidir con la carpeta) y los logos SVG.
+1. Copia `brands/mchan` a `brands/<cliente>` y cambia `brand.json` (el `id` debe coincidir con la carpeta) y los logos SVG. Pon su uso en `venue`: `{ "kind": "hotel", "connectivity": "online" }` (tipos `ship`, `vehicle`, `hotel`, `venue`, `event`, `custom`; sin `venue` es barco). Con `custom`, o para cambiar alguna palabra, añade `terms` por idioma (`site`, `sites`, `siteCode`, `session`, `sessions`, `thisSession`, `here`, `player`, `players`, `staff`).
 2. Publica una versión nueva del core.
 3. Despliega portal y juegos con `BRAND=<cliente>` (`VITE_BRAND` en los clientes Vite).
 
 Ningún juego cambia.
+
+## Textos que dependen del uso
+
+Ningún texto dice «barco», «travesía» o «pasajero» a mano: se escribe `{@site}`, `{@thisSession}`, `{@player}`… y el traductor pone la palabra del uso de la marca (`{@site_}` en minúscula: «Juega en tu {@site_}» → «Juega en tu barco» / «tu hotel»). Sirve en los textos del core y en los de cada juego.
 
 ## Desarrollo
 

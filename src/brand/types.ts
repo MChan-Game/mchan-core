@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/langs.js';
+import type { Venue } from '../venue/index.js';
 
 /** Colores de una marca. Los juegos nunca usan colores propios: solo estas variables */
 export interface BrandColors {
@@ -29,7 +30,10 @@ export interface Brand {
   defaultLanguage: Lang;
   /** Juegos activos para el cliente ("*" = todos) */
   games: '*' | string[];
+  /** voyages: hay sesiones con ranking propio (travesías, trayectos, semanas… según `venue`) */
   features: { chat: boolean; voyages: boolean; prizes: boolean; emailAccounts: boolean };
+  /** Uso: tipo de instalación, conexión y vocabulario. Sin él, barco (como hasta v0.9) */
+  venue?: Venue;
   legal: { privacyUrl: string; contact: string };
   logo: string;
   logoHorizontal: string;

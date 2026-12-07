@@ -91,7 +91,7 @@ export function MchanProvider({ manifest: rawManifest, messages, brand: brandId,
     root.toggleAttribute('data-high-contrast', prefs.highContrast);
   }, [lang, prefs.reduceMotion, prefs.highContrast]);
 
-  const t = useMemo(() => createTranslator(lang, messages), [lang, messages]);
+  const t = useMemo(() => createTranslator(lang, messages, brand.venue), [lang, messages, brand.venue]);
   const filter = useMemo(() => createFilter(extraWords), [extraWords]);
   const gameName = manifest.name[lang];
   useEffect(() => {
