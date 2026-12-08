@@ -4,12 +4,12 @@ import { LANGS, type Lang } from '../i18n/langs.js';
  * Tipo de uso de una instalación del portal: dónde están los jugadores.
  * El código es el mismo para todos; solo cambian el vocabulario y la conexión.
  */
-export const VENUE_KINDS = ['ship', 'vehicle', 'hotel', 'venue', 'event', 'custom'] as const;
+export const VENUE_KINDS = ['ship', 'plane', 'vehicle', 'hotel', 'venue', 'event', 'custom'] as const;
 export type VenueKind = (typeof VENUE_KINDS)[number];
 
 /**
  * Palabras que dependen del uso. En los textos se escriben como `{@site}`, `{@thisSession}`…
- * - site / sites: la instalación (barco, autobús, hotel, local…)
+ * - site / sites: la instalación (barco, avión, autobús, hotel, local…)
  * - siteCode: su identificador (IMO, matrícula, código…)
  * - session / sessions: el periodo con ranking propio (travesía, trayecto, estancia…)
  * - thisSession: «Esta travesía», «Este trayecto» (con su artículo, que cambia con el género)
@@ -48,6 +48,12 @@ export const VENUE_PRESETS: Presets = {
     de: { site: 'Schiff', sites: 'Schiffe', siteCode: 'IMO', session: 'Überfahrt', sessions: 'Überfahrten', thisSession: 'Diese Überfahrt', here: 'an Bord', player: 'Passagier', players: 'Passagiere', staff: 'Crew' },
     pt: { site: 'Navio', sites: 'Navios', siteCode: 'IMO', session: 'Viagem', sessions: 'Viagens', thisSession: 'Esta viagem', here: 'deste navio', player: 'Passageiro', players: 'Passageiros', staff: 'Tripulação' },
   },
+  plane: {
+    es: { site: 'Avión', sites: 'Aviones', siteCode: 'Matrícula', session: 'Vuelo', sessions: 'Vuelos', thisSession: 'Este vuelo', here: 'de este vuelo', player: 'Pasajero', players: 'Pasajeros', staff: 'Tripulación' },
+    en: { site: 'Aircraft', sites: 'Aircraft', siteCode: 'Registration', session: 'Flight', sessions: 'Flights', thisSession: 'This flight', here: 'on this flight', player: 'Passenger', players: 'Passengers', staff: 'Cabin crew' },
+    de: { site: 'Flugzeug', sites: 'Flugzeuge', siteCode: 'Kennzeichen', session: 'Flug', sessions: 'Flüge', thisSession: 'Dieser Flug', here: 'auf diesem Flug', player: 'Passagier', players: 'Passagiere', staff: 'Crew' },
+    pt: { site: 'Avião', sites: 'Aviões', siteCode: 'Matrícula', session: 'Voo', sessions: 'Voos', thisSession: 'Este voo', here: 'deste voo', player: 'Passageiro', players: 'Passageiros', staff: 'Tripulação' },
+  },
   vehicle: {
     es: { site: 'Vehículo', sites: 'Vehículos', siteCode: 'Matrícula', session: 'Trayecto', sessions: 'Trayectos', thisSession: 'Este trayecto', here: 'de este vehículo', player: 'Viajero', players: 'Viajeros', staff: 'Personal' },
     en: { site: 'Vehicle', sites: 'Vehicles', siteCode: 'Plate', session: 'Trip', sessions: 'Trips', thisSession: 'This trip', here: 'on this vehicle', player: 'Traveller', players: 'Travellers', staff: 'Staff' },
@@ -76,7 +82,7 @@ export const VENUE_PRESETS: Presets = {
 
 /** Conexión habitual de cada tipo */
 export const VENUE_CONNECTIVITY: Record<VenueKind, VenueConnectivity> = {
-  ship: 'intermittent', vehicle: 'intermittent', hotel: 'online', venue: 'online', event: 'online', custom: 'online',
+  ship: 'intermittent', plane: 'intermittent', vehicle: 'intermittent', hotel: 'online', venue: 'online', event: 'online', custom: 'online',
 };
 
 /** Uso por defecto (las marcas sin `venue` siguen siendo de barco, como hasta ahora) */

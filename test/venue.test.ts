@@ -17,6 +17,10 @@ describe('uso (vocabulario por tipo de instalación)', () => {
   it('los textos cambian con el tipo y las palabras propias pisan las del tipo', () => {
     expect(createTranslator('es', undefined, venueOf('hotel'))('ranking.voyage')).toBe('Esta semana');
     expect(createTranslator('en', undefined, venueOf('vehicle'))('search.onboard')).toBe('Players on this vehicle who also want to play');
+    const avion = createTranslator('es', undefined, venueOf('plane'));
+    expect(avion('ranking.voyage')).toBe('Este vuelo');
+    expect(avion('search.onboard')).toBe('Jugadores de este vuelo que también quieren jugar');
+    expect(venueOf('plane').connectivity).toBe('intermittent');
     const bus = venueOf('vehicle', { es: { site: 'Guagua', here: 'de esta guagua' } });
     const t = createTranslator('es', { es: { hi: '¡Hola, {@player_}! Juega en tu {@site_}' }, en: {}, de: {}, pt: {} }, bus);
     expect(t('hi')).toBe('¡Hola, viajero! Juega en tu guagua');

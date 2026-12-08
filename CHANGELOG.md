@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.11.0
+
+- Nuevo tipo de uso `plane` (aerolíneas): avión, matrícula, vuelo, pasajeros y tripulación en los cuatro idiomas; conexión con cortes, como los barcos.
+
 ## v0.10.0
 
 - **Uso genérico:** el portal ya no es solo para barcos. Cada marca lleva `venue` (opcional): tipo de instalación (`ship`, `vehicle`, `hotel`, `venue`, `event`, `custom`), conexión (`intermittent`, `online`, `cloud`) y palabras propias por idioma. `VENUE_PRESETS` trae el vocabulario de cada tipo en es/en/de/pt (instalación, identificador, sesión, «esta sesión», «de aquí», jugador, personal); `venueTerms`, `venueVars`, `venueOf` y `missingVenueTerms` en `@mchan/core`.
