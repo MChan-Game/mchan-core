@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.12.0
+
+- **Logros acumulados:** un logro del `game.json` puede llevar `goal: { stat, count }` con `stat` = `matches` (partidas jugadas), `wins` (ganadas, posición 1) o `points` (puntos sumados). El portal lo desbloquea solo al llegar a la meta, sin que el juego lo mande. `ACHIEVEMENT_STATS`, `achievementGoalSchema` y la ruta `PORTAL_API.totals(gameId, playerId)` (`{ matches, wins, points }`). Compatible: los logros sin `goal` siguen igual.
+
 ## v0.11.0
 
 - Nuevo tipo de uso `plane` (aerolíneas): avión, matrícula, vuelo, pasajeros y tripulación en los cuatro idiomas; conexión con cortes, como los barcos.

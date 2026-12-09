@@ -96,6 +96,13 @@ describe('contrato', () => {
     expect(gameManifestSchema.safeParse({ ...manifest, name: { es: 'Demo' } }).success).toBe(false);
     expect(gameManifestSchema.safeParse({ ...manifest, ranking: { type: 'general' } }).success).toBe(false);
   });
+  it('acepta logros acumulados con meta y rechaza metas inválidas', () => {
+    const name = { es: 'Diez victorias', en: 'Ten wins', de: 'Zehn Siege', pt: 'Dez vitórias' };
+    const m = gameManifestSchema.parse({ ...manifest, achievements: [{ id: 'diez', name, icon: '🏆', goal: { stat: 'wins', count: 10 } }] });
+    expect(m.achievements[0]!.goal).toEqual({ stat: 'wins', count: 10 });
+    expect(gameManifestSchema.safeParse({ ...manifest, achievements: [{ id: 'x', name, icon: '🏆', goal: { stat: 'kills', count: 1 } }] }).success).toBe(false);
+    expect(gameManifestSchema.safeParse({ ...manifest, achievements: [{ id: 'x', name, icon: '🏆', goal: { stat: 'wins', count: 0 } }] }).success).toBe(false);
+  });
 });
 
 describe('ranking', () => {

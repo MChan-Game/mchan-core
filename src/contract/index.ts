@@ -7,6 +7,15 @@ const localized = z.object(Object.fromEntries(LANGS.map((l) => [l, z.string().mi
 export const RANKING_TYPES = ['elo', 'highscore', 'wins', 'time'] as const;
 export type RankingType = (typeof RANKING_TYPES)[number];
 
+/**
+ * Meta de un logro acumulado: lo desbloquea el portal cuando el jugador llega a `count`
+ * en ese juego (partidas jugadas, ganadas o puntos sumados), sin que el juego haga nada.
+ */
+export const ACHIEVEMENT_STATS = ['matches', 'wins', 'points'] as const;
+export type AchievementStat = (typeof ACHIEVEMENT_STATS)[number];
+export const achievementGoalSchema = z.object({ stat: z.enum(ACHIEVEMENT_STATS), count: z.number().int().min(1).max(1_000_000) });
+export type AchievementGoal = z.infer<typeof achievementGoalSchema>;
+
 export const GAME_MODES = ['quick', 'create', 'join', 'solo'] as const;
 export type GameMode = (typeof GAME_MODES)[number];
 
@@ -23,7 +32,8 @@ export const gameManifestSchema = z.object({
   /** Modos que ofrece la pantalla de entrada, en el orden fijo del core */
   modes: z.array(z.enum(GAME_MODES)).min(1),
   ranking: z.object({ type: z.enum(RANKING_TYPES), unit: z.string().optional() }),
-  achievements: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: localized, icon: z.string() })).default([]),
+  /** Logros: los manda el juego al acabar la partida o, con `goal`, los da el portal al llegar a la meta */
+  achievements: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: localized, icon: z.string(), goal: achievementGoalSchema.optional() })).default([]),
   minAge: z.number().int().min(0).default(0),
   chat: z.boolean().default(false),
   /** ¿Tiene servidor propio? Sin él, sus resultados no entran en rankings competitivos */
@@ -95,4 +105,6 @@ export const PORTAL_API = {
   results: (gameId: string) => `/api/games/${gameId}/results`,
   ranking: (gameId: string, scope: RankingScope) => `/api/games/${gameId}/ranking?scope=${scope}`,
   achievements: (gameId: string, playerId: string) => `/api/games/${gameId}/achievements/${playerId}`,
+  /** Totales del jugador en el juego (partidas, ganadas, puntos) para el progreso de los logros acumulados */
+  totals: (gameId: string, playerId: string) => `/api/games/${gameId}/totals/${playerId}`,
 } as const;
