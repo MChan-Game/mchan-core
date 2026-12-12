@@ -34,6 +34,8 @@ export interface Brand {
   features: { chat: boolean; voyages: boolean; prizes: boolean; emailAccounts: boolean };
   /** Uso: tipo de instalación, conexión y vocabulario. Sin él, barco (como hasta v0.9) */
   venue?: Venue;
+  /** Web pública del cliente: sale en las imágenes que se comparten en redes */
+  website?: string;
   legal: { privacyUrl: string; contact: string };
   logo: string;
   logoHorizontal: string;

@@ -2,6 +2,7 @@
 export { MchanProvider, useMchan, type MchanContext, type MchanProviderProps, type Prefs } from './context.js';
 export { Avatar, BottomSheet, BrandLogo, Button, Tabs } from './ui.js';
 export { useBadges } from './badges.js';
+export { ShareSheet } from './ShareSheet.js';
 export { AchievementsSheet, RankingSheet, RulesSheet, SettingsSheet, type SheetKind } from './sheets.js';
 export {
   EntryScreen,
