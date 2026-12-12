@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type FormEvent, type ReactNode } f
 import { backToPortal, fetchRanking } from '../sdk/index.js';
 import { formatValue } from '../ranking/index.js';
 import { useMchan } from './context.js';
+import { useBadges } from './badges.js';
 import { AchievementsSheet, RankingSheet, RulesSheet, SettingsSheet, type SheetKind } from './sheets.js';
 import { Avatar, BrandLogo, Button } from './ui.js';
 import { Toaster } from './toast.js';
@@ -170,6 +171,8 @@ export function EntryScreen({ cover, onQuick, onCreate, onJoin, onSolo, busy, co
 
 export interface LobbyPlayer {
   id: string;
+  /** Id del jugador en el portal, si `id` es propio del juego (para enseñar su insignia) */
+  portalId?: string;
   alias: string;
   avatar: string;
   isHost?: boolean;
@@ -211,6 +214,7 @@ export interface WaitingRoomProps {
 /** Sala de espera común: código, invitar, jugadores y empezar */
 export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings, shareUrl, meId, myReady, onToggleReady, onRemove, canStart, maxPlayers, extraActions, aside }: WaitingRoomProps) {
   const { t, manifest, gameName } = useMchan();
+  const badge = useBadges(players);
   const [copied, setCopied] = useState(false);
   const enough = canStart ?? players.length >= manifest.players.min;
   const url = shareUrl ?? `${location.origin}${location.pathname}?join=${code}`;
@@ -241,7 +245,7 @@ export function WaitingRoom({ code, players, isHost, onStart, onLeave, settings,
           {players.map((p) => (
             <li key={p.id} className={`mc-list__item mc-rise ${p.id === meId ? 'is-me' : ''}`}>
               <span className="mc-avatar-wrap">
-                <Avatar value={p.avatar} size={36} />
+                <Avatar value={p.avatar} size={36} badge={badge(p)} />
                 <span className={`mc-dot ${p.online === false ? 'is-off' : ''}`} aria-hidden />
               </span>
               <span className="mc-grow">
@@ -322,6 +326,8 @@ export function GameScreen({ onExit, title, children }: { onExit(): void; title?
 
 export interface ResultRow {
   id: string;
+  /** Id del jugador en el portal, si `id` es propio del juego (para enseñar su insignia) */
+  portalId?: string;
   alias: string;
   avatar: string;
   /** Valor en el ranking del juego (puntos, tiempo…) */
@@ -442,6 +448,7 @@ export function ResultsScreen({
       /* cancelado */
     }
   };
+  const badge = useBadges(ranking);
   const winner = ranking[0];
   const podium = [ranking[1], ranking[0], ranking[2]];
   const won = manifest.achievements.filter((a) => achievements.includes(a.id));
@@ -453,7 +460,7 @@ export function ResultsScreen({
         {podium.map((p, i) =>
           p ? (
             <div key={p.id} className={`mc-podium__step mc-podium__step--${[2, 1, 3][i]}`}>
-              <Avatar value={p.avatar} size={[44, 56, 40][i]} />
+              <Avatar value={p.avatar} size={[44, 56, 40][i]} badge={badge(p)} />
               <span className="mc-ellipsis">{p.alias}</span>
               <span className="mc-podium__block">{[2, 1, 3][i]}</span>
             </div>
@@ -466,7 +473,7 @@ export function ResultsScreen({
         {ranking.map((r, i) => (
           <li key={r.id} className={`mc-list__item ${r.id === session.session.playerId ? 'is-me' : ''}`}>
             <span className="mc-rank">{i + 1}</span>
-            <Avatar value={r.avatar} size={32} />
+            <Avatar value={r.avatar} size={32} badge={badge(r)} />
             <span className="mc-grow mc-ellipsis">{r.alias}</span>
             {r.value !== undefined && <b className="mc-num">{formatValue(manifest.ranking.type, r.value)}</b>}
             {r.delta !== undefined && <span className={`mc-delta ${r.delta >= 0 ? 'is-up' : 'is-down'}`}>{r.delta >= 0 ? `+${r.delta}` : r.delta}</span>}

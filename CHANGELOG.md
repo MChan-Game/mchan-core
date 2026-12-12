@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.13.0
+
+- **Insignias:** un jugador con cuenta elige en el portal un logro y lo luce junto a su avatar. `Avatar` acepta `badge`; `WaitingRoom`, `SharedScreen`, `ResultsScreen` y `RankingSheet` la enseñan solos, sin cambios en el juego, si el `id` de los jugadores es el del portal (si es propio del juego, se pasa `portalId`). `useBadges` en `@mchan/core/react`, `fetchBadges` en el SDK, tipo `PlayerBadge`, `RankingEntry.badge` y ruta `PORTAL_API.badges(ids)`. Compatible: con un portal anterior no sale ninguna.
+
 ## v0.12.0
 
 - **Logros acumulados:** un logro del `game.json` puede llevar `goal: { stat, count }` con `stat` = `matches` (partidas jugadas), `wins` (ganadas, posición 1) o `points` (puntos sumados). El portal lo desbloquea solo al llegar a la meta, sin que el juego lo mande. `ACHIEVEMENT_STATS`, `achievementGoalSchema` y la ruta `PORTAL_API.totals(gameId, playerId)` (`{ matches, wins, points }`). Compatible: los logros sin `goal` siguen igual.

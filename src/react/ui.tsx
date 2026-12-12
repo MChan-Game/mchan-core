@@ -6,8 +6,19 @@ export function Button({ variant = 'secondary', block, className = '', ...rest }
   return <button type="button" className={`mc-btn mc-btn--${variant} ${block ? 'mc-btn--block' : ''} ${className}`} {...rest} />;
 }
 
-/** Avatar redondo con emoji o inicial */
-export function Avatar({ value, size = 40 }: { value: string; size?: number }) {
+/** Avatar redondo con emoji o inicial. `badge`: insignia que luce el jugador, en la esquina */
+export function Avatar({ value, size = 40, badge }: { value: string; size?: number; badge?: { icon: string; label: string } }) {
+  if (badge) {
+    const s = Math.max(16, Math.round(size * 0.45));
+    return (
+      <span className="mc-avatar-wrap">
+        <Avatar value={value} size={size} />
+        <span className="mc-avatar__badge" style={{ width: s, height: s, fontSize: s * 0.65 }} role="img" aria-label={badge.label} title={badge.label}>
+          {badge.icon}
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="mc-avatar" style={{ width: size, height: size, fontSize: size * 0.55 }} aria-hidden>
       {value}

@@ -163,3 +163,22 @@ describe('pantalla compartida', () => {
     expect(m[0].slice(0, 7).every(Boolean)).toBe(true);
   });
 });
+
+describe('insignias', () => {
+  it('fetchBadges pide varias a la vez y no falla con un portal anterior', async () => {
+    const { fetchBadges } = await import('../src/sdk/index.js');
+    const real = globalThis.fetch;
+    const urls: string[] = [];
+    const luce = { p1: { icon: '🏆', name: { es: 'Campeón', en: 'Champion', de: 'Champion', pt: 'Campeão' } } };
+    try {
+      globalThis.fetch = (async (u: string) => { urls.push(String(u)); return new Response(JSON.stringify(luce)); }) as typeof fetch;
+      expect(await fetchBadges([])).toEqual({});
+      expect(await fetchBadges(['p1', 'p 2'])).toEqual(luce);
+      expect(urls).toEqual(['/api/players/badges?ids=p1,p%202']);
+      globalThis.fetch = (async () => new Response('<html>', { status: 200 })) as typeof fetch;
+      expect(await fetchBadges(['p1'])).toEqual({});
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+});

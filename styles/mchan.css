@@ -1434,3 +1434,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .mc-search__radar span { animation: none; opacity: 0.4; }
 }
+
+/* Insignia del jugador sobre su avatar (arriba a la derecha; abajo va el punto de conexión) */
+.mc-avatar__badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand-surface);
+  box-shadow: 0 0 0 1px var(--brand-primary);
+  line-height: 1;
+}
