@@ -1,5 +1,12 @@
 # Cambios
 
+## v0.14.0
+
+- **Imagen para compartir:** «Compartir resultado» abre en `ResultsScreen` una imagen vertical (1080 × 1350) con la marca, el juego, el jugador con su insignia, su puesto, su puntuación y los logros de la partida. Se comparte con la hoja del móvil o se guarda; a bordo, sin https, solo se puede guardar. No salen los rivales. Se dibuja en el móvil, sin servidor, y los juegos no cambian nada: el jugador se reconoce por `id` o `portalId`. Un espectador sigue compartiendo el texto. `ShareSheet` en `@mchan/core/react`, `renderShareCard` y `shareFile` en `@mchan/core`, textos `share.*` en es/en/de/pt.
+- La marca puede llevar `website` (opcional): la web pública del cliente, que sale al pie de la imagen y en el texto compartido.
+- La fila propia se marca en los resultados también cuando el juego usa `portalId`.
+- El logo horizontal de MChan ya no se corta cuando su letra no está disponible.
+
 ## v0.13.0
 
 - **Insignias:** un jugador con cuenta elige en el portal un logro y lo luce junto a su avatar. `Avatar` acepta `badge`; `WaitingRoom`, `SharedScreen`, `ResultsScreen` y `RankingSheet` la enseñan solos, sin cambios en el juego, si el `id` de los jugadores es el del portal (si es propio del juego, se pasa `portalId`). `useBadges` en `@mchan/core/react`, `fetchBadges` en el SDK, tipo `PlayerBadge`, `RankingEntry.badge` y ruta `PORTAL_API.badges(ids)`. Compatible: con un portal anterior no sale ninguna.

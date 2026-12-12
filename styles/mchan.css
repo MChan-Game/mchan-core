@@ -616,6 +616,25 @@ input {
   font-size: 1.3rem;
 }
 
+.mc-share {
+  display: grid;
+  gap: 12px;
+}
+
+.mc-share__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 52dvh;
+  margin: 0 auto;
+  border-radius: 16px;
+  box-shadow: var(--mc-shadow);
+}
+
+.mc-share a.mc-btn {
+  text-decoration: none;
+}
+
 .mc-sheet__body {
   overflow-y: auto;
   padding: 0 16px calc(20px + var(--mc-safe-bottom));

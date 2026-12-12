@@ -1,8 +1,10 @@
-import { createContext, useContext, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, type FormEvent, type ReactNode } from 'react';
 import { backToPortal, fetchRanking } from '../sdk/index.js';
 import { formatValue } from '../ranking/index.js';
 import { useMchan } from './context.js';
 import { useBadges } from './badges.js';
+import { shareHeadline } from '../share/card.js';
+import { ShareSheet } from './ShareSheet.js';
 import { AchievementsSheet, RankingSheet, RulesSheet, SettingsSheet, type SheetKind } from './sheets.js';
 import { Avatar, BrandLogo, Button } from './ui.js';
 import { Toaster } from './toast.js';
@@ -434,21 +436,31 @@ export function ResultsScreen({
   children?: ReactNode;
 }) {
   const { t, lang, manifest, session, gameName } = useMchan();
-  const [shared, setShared] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const isMe = (r: ResultRow) => (r.portalId ?? r.id) === session.session.playerId;
+  const myIndex = ranking.findIndex(isMe);
+  const mine = ranking[myIndex];
   const share = async () => {
+    // Quien ha jugado comparte su imagen; un espectador o la tele, solo el texto
+    if (mine) return setSharing(true);
     if (!shareText) return;
     try {
       if (navigator.share) await navigator.share({ title: gameName, text: shareText });
       else {
         await navigator.clipboard.writeText(shareText);
-        setShared(true);
-        setTimeout(() => setShared(false), 2000);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
       }
     } catch {
       /* cancelado */
     }
   };
   const badge = useBadges(ranking);
+  const headline = shareHeadline(myIndex + 1, ranking.length);
+  // La unidad del game.json está en español: en otros idiomas solo valen las abreviaturas («m»)
+  const unit = manifest.ranking.type === 'highscore' && manifest.ranking.unit && (lang === 'es' || manifest.ranking.unit.length <= 2) ? manifest.ranking.unit : '';
+  const closeShare = useCallback(() => setSharing(false), []);
   const winner = ranking[0];
   const podium = [ranking[1], ranking[0], ranking[2]];
   const won = manifest.achievements.filter((a) => achievements.includes(a.id));
@@ -471,7 +483,7 @@ export function ResultsScreen({
       </div>
       <ol className="mc-list mc-card">
         {ranking.map((r, i) => (
-          <li key={r.id} className={`mc-list__item ${r.id === session.session.playerId ? 'is-me' : ''}`}>
+          <li key={r.id} className={`mc-list__item ${isMe(r) ? 'is-me' : ''}`}>
             <span className="mc-rank">{i + 1}</span>
             <Avatar value={r.avatar} size={32} badge={badge(r)} />
             <span className="mc-grow mc-ellipsis">{r.alias}</span>
@@ -503,13 +515,30 @@ export function ResultsScreen({
         )}
         {shareText && (
           <Button variant="ghost" block onClick={() => void share()}>
-            📤 {shared ? t('wait.copied') : t('results.share')}
+            📤 {copied ? t('wait.copied') : t('results.share')}
           </Button>
         )}
         <Button block onClick={onBack}>
           {t('results.back')}
         </Button>
       </div>
+      {mine && (
+        <ShareSheet
+          open={sharing}
+          onClose={closeShare}
+          text={shareText}
+          card={{
+            alias: mine.alias,
+            avatar: mine.avatar,
+            badge: badge(mine)?.icon,
+            headline: t(`share.${headline}`, { n: myIndex + 1 }),
+            // Un cero no se presume
+            value: mine.value ? [formatValue(manifest.ranking.type, mine.value), unit].filter(Boolean).join(' ') : undefined,
+            achievements: won.map((a) => ({ icon: a.icon, name: a.name[lang] })),
+            celebrate: headline !== 'place',
+          }}
+        />
+      )}
     </div>
   );
 }
