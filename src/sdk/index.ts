@@ -1,4 +1,4 @@
-import { sessionSchema, PORTAL_API, type RankingEntry, type RankingScope, type Session } from '../contract/index.js';
+import { sessionSchema, PORTAL_API, type PlayerBadge, type RankingEntry, type RankingScope, type Session } from '../contract/index.js';
 import { browserLang, type Lang } from '../i18n/langs.js';
 
 /** SDK del navegador: sesión del portal, rankings y vuelta al portal */
@@ -114,6 +114,18 @@ export async function fetchAchievements(gameId: string, playerId: string): Promi
     return (await res.json()) as string[];
   } catch {
     return [];
+  }
+}
+
+/** Insignias que lucen estos jugadores. Devuelve {} si el portal no responde o es anterior a v0.13.0 */
+export async function fetchBadges(playerIds: string[]): Promise<Record<string, PlayerBadge>> {
+  if (!playerIds.length) return {};
+  try {
+    const res = await fetch(portalUrl() + PORTAL_API.badges(playerIds.slice(0, 50)));
+    if (!res.ok) return {};
+    return (await res.json()) as Record<string, PlayerBadge>;
+  } catch {
+    return {};
   }
 }
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LANGS } from '../i18n/langs.js';
+import { LANGS, type Lang } from '../i18n/langs.js';
 
 /** Texto en los cuatro idiomas base */
 const localized = z.object(Object.fromEntries(LANGS.map((l) => [l, z.string().min(1)])) as Record<(typeof LANGS)[number], z.ZodString>);
@@ -89,6 +89,12 @@ export const resultReportSchema = z.object({
 });
 export type ResultReport = z.infer<typeof resultReportSchema>;
 
+/** Insignia que un jugador con cuenta ha elegido lucir junto a su avatar */
+export interface PlayerBadge {
+  icon: string;
+  name: Record<Lang, string>;
+}
+
 /** Una fila de ranking tal como la devuelve el portal */
 export interface RankingEntry {
   playerId: string;
@@ -97,6 +103,8 @@ export interface RankingEntry {
   /** Valor según el tipo: ELO, puntos, victorias o milisegundos */
   value: number;
   games: number;
+  /** Insignia elegida (portales desde core v0.13.0) */
+  badge?: PlayerBadge;
 }
 export type RankingScope = 'voyage' | 'month' | 'global';
 
@@ -107,4 +115,6 @@ export const PORTAL_API = {
   achievements: (gameId: string, playerId: string) => `/api/games/${gameId}/achievements/${playerId}`,
   /** Totales del jugador en el juego (partidas, ganadas, puntos) para el progreso de los logros acumulados */
   totals: (gameId: string, playerId: string) => `/api/games/${gameId}/totals/${playerId}`,
+  /** Insignias elegidas de varios jugadores (hasta 50): `{ [playerId]: PlayerBadge }` */
+  badges: (playerIds: string[]) => `/api/players/badges?ids=${playerIds.map(encodeURIComponent).join(',')}`,
 } as const;

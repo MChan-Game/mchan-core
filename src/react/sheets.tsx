@@ -55,7 +55,7 @@ export function RulesSheet({ open, onClose, children }: { open: boolean; onClose
 
 /** Ranking del juego: travesía (si la marca las usa), mes y global */
 export function RankingSheet({ open, onClose, load = fetchRanking }: { open: boolean; onClose(): void; load?: typeof fetchRanking }) {
-  const { t, brand, manifest, session } = useMchan();
+  const { t, lang, brand, manifest, session } = useMchan();
   const scopes: RankingScope[] = brand.features.voyages ? ['voyage', 'month', 'global'] : ['month', 'global'];
   const [scope, setScope] = useState<RankingScope>(scopes[0]!);
   const [rows, setRows] = useState<RankingEntry[] | null>(null);
@@ -77,7 +77,7 @@ export function RankingSheet({ open, onClose, load = fetchRanking }: { open: boo
         {rows?.map((r, i) => (
           <li key={r.playerId} className={`mc-list__item ${r.playerId === session.session.playerId ? 'is-me' : ''}`}>
             <span className="mc-rank">{i + 1}</span>
-            <Avatar value={r.avatar} size={32} />
+            <Avatar value={r.avatar} size={32} badge={r.badge && { icon: r.badge.icon, label: r.badge.name[lang] }} />
             <span className="mc-grow mc-ellipsis">{r.playerId === session.session.playerId ? `${r.alias} (${t('ranking.you')})` : r.alias}</span>
             <b className="mc-num">{formatValue(manifest.ranking.type, r.value)}</b>
           </li>

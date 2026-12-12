@@ -2,6 +2,7 @@
 // la partida y luego deja el sitio al juego (children) y a los resultados.
 import type { ReactNode } from 'react';
 import { joinUrl } from '../sdk/index.js';
+import { useBadges } from './badges.js';
 import { useMchan } from './context.js';
 import { QrCode } from './qr.js';
 import type { LobbyPlayer } from './screens.js';
@@ -35,6 +36,7 @@ export interface SharedScreenProps {
 
 export function SharedScreen({ code, players, phase, onStart, connected = true, canStart, joinUrl: url, maxPlayers, aside, onClose, children }: SharedScreenProps) {
   const { t, manifest, gameName } = useMchan();
+  const badge = useBadges(players);
   if (phase !== 'lobby') return <div className="mc-shared mc-shared--game">{children}</div>;
   const link = url ?? joinUrl(code);
   const enough = canStart ?? players.length >= manifest.players.min;
@@ -58,7 +60,7 @@ export function SharedScreen({ code, players, phase, onStart, connected = true, 
               {players.map((p) => (
                 <li key={p.id} className="mc-list__item mc-rise">
                   <span className="mc-avatar-wrap">
-                    <Avatar value={p.avatar} size={40} />
+                    <Avatar value={p.avatar} size={40} badge={badge(p)} />
                     <span className={`mc-dot ${p.online === false ? 'is-off' : ''}`} aria-hidden />
                   </span>
                   <span className="mc-grow mc-ellipsis">
