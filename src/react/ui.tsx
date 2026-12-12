@@ -9,7 +9,7 @@ export function Button({ variant = 'secondary', block, className = '', ...rest }
 /** Avatar redondo con emoji o inicial. `badge`: insignia que luce el jugador, en la esquina */
 export function Avatar({ value, size = 40, badge }: { value: string; size?: number; badge?: { icon: string; label: string } }) {
   if (badge) {
-    const s = Math.max(16, Math.round(size * 0.45));
+    const s = Math.max(20, Math.round(size * 0.5));
     return (
       <span className="mc-avatar-wrap">
         <Avatar value={value} size={size} />
