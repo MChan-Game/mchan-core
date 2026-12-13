@@ -1,5 +1,10 @@
 # Cambios
 
+## v0.14.1
+
+- `ResultRow.position` (opcional): el puesto del jugador cuando no es el de la lista. En partidas por equipos o con empate, todos los que ganan llevan el 1, y la imagen para compartir les dice «¡Victoria!». También sale en la lista de resultados.
+- La imagen no enseña puntuaciones negativas (ni el cero).
+
 ## v0.14.0
 
 - **Imagen para compartir:** «Compartir resultado» abre en `ResultsScreen` una imagen vertical (1080 × 1350) con la marca, el juego, el jugador con su insignia, su puesto, su puntuación y los logros de la partida. Se comparte con la hoja del móvil o se guarda; a bordo, sin https, solo se puede guardar. No salen los rivales. Se dibuja en el móvil, sin servidor, y los juegos no cambian nada: el jugador se reconoce por `id` o `portalId`. Un espectador sigue compartiendo el texto. `ShareSheet` en `@mchan/core/react`, `renderShareCard` y `shareFile` en `@mchan/core`, textos `share.*` en es/en/de/pt.

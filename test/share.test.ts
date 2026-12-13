@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitSize, mostReadable, shareFile, shareHeadline, sizedSvg } from '../src/share/card.js';
+import { fitSize, mostReadable, shareFile, shareHeadline, shareValue, sizedSvg } from '../src/share/card.js';
 import { brandIds, getBrand } from '../src/index.js';
 
 describe('imagen para compartir', () => {
@@ -7,6 +7,12 @@ describe('imagen para compartir', () => {
     expect(shareHeadline(1, 4)).toBe('win');
     expect(shareHeadline(2, 4)).toBe('place');
     expect(shareHeadline(1, 1)).toBe('score');
+  });
+
+  it('la cifra solo sale si es positiva', () => {
+    expect(shareValue('highscore', 84, 'm')).toBe('84 m');
+    expect(shareValue('elo', 30)).toBe('30');
+    expect([shareValue('elo', 0), shareValue('elo', -175), shareValue('elo')]).toEqual([undefined, undefined, undefined]);
   });
 
   it('el texto largo se encoge hasta caber y nunca baja del mínimo', () => {
