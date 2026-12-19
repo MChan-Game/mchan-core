@@ -1,0 +1,41 @@
+{
+  "id": "tagoror",
+  "name": "Tagoror",
+  "shortName": "Tagoror",
+  "colors": {
+    "primary": "#0b4f6c",
+    "primaryText": "#ffffff",
+    "accent": "#e0703a",
+    "accentText": "#2b2a29",
+    "highlight": "#1c8aa6",
+    "background": "#0a2733",
+    "surface": "#10384a",
+    "surfaceAlt": "#164659",
+    "text": "#f3f1ec",
+    "textMuted": "#a9bfc6",
+    "danger": "#ef4444",
+    "success": "#22c55e"
+  },
+  "fonts": {
+    "display": "'Baloo 2', system-ui, sans-serif",
+    "body": "'Inter', system-ui, sans-serif",
+    "googleFonts": "Baloo+2:wght@600;800&family=Inter:wght@400;600;700"
+  },
+  "radius": "16px",
+  "languages": ["es", "en", "de", "pt"],
+  "defaultLanguage": "es",
+  "games": "*",
+  "features": {
+    "chat": true,
+    "voyages": false,
+    "prizes": false,
+    "emailAccounts": true
+  },
+  "legal": {
+    "privacyUrl": "https://tagoror.zdtechsolutions.com/privacidad.html",
+    "contact": ""
+  },
+  "website": "https://tagoror.zdtechsolutions.com",
+  "logo": "logo.svg",
+  "logoHorizontal": "logo-horizontal.svg"
+}
