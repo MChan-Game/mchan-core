@@ -1,5 +1,7 @@
 // Imagen para compartir una victoria o una puntuación en redes. Se dibuja en el móvil del jugador, sin servidor.
 import type { Brand } from '../brand/types.js';
+import type { RankingType } from '../contract/index.js';
+import { formatValue } from '../ranking/index.js';
 
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
@@ -34,6 +36,11 @@ export function fitSize(widthAt100: number, max: number, size: number, min = 24)
 export function shareHeadline(position: number, players: number): 'win' | 'place' | 'score' {
   if (players < 2) return 'score';
   return position === 1 ? 'win' : 'place';
+}
+
+/** Cifra de la imagen. Un cero o una puntuación negativa no se presumen: no salen */
+export function shareValue(type: RankingType, value?: number, unit = ''): string | undefined {
+  return value !== undefined && value > 0 ? [formatValue(type, value), unit].filter(Boolean).join(' ') : undefined;
 }
 
 /** El SVG de la marca con tamaño fijo: sin él, algunos navegadores no lo pintan en un canvas */
