@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.15.0
+
+- Marca **Tagoror** (`brands/tagoror`): la sala de ZD Tech Solutions. Símbolo de círculo de piedras con el agua en el centro, letra Baloo 2 y colores atlánticos (azul mar, agua, tea).
+
 ## v0.14.1
 
 - `ResultRow.position` (opcional): el puesto del jugador cuando no es el de la lista. En partidas por equipos o con empate, todos los que ganan llevan el 1, y la imagen para compartir les dice «¡Victoria!». También sale en la lista de resultados.
