@@ -5,6 +5,7 @@ import { browserLang, type Lang } from '../i18n/langs.js';
 
 const STORE = 'mchan:session';
 const GUEST = 'mchan:guest';
+const PORTAL = 'mchan:portal';
 
 /** Lee el cuerpo de un token «cuerpo.firma» sin verificarlo (lo verifica el servidor) */
 export function decodeSessionToken(token: string): Session | null {
@@ -43,7 +44,7 @@ export interface SessionInfo {
 }
 
 /**
- * Sesión del jugador. El portal abre el juego con `#session=<token>`; la guardamos y limpiamos la URL.
+ * Sesión del jugador. El portal abre el juego con `#session=<token>&portal=<su dirección>`; las guardamos y limpiamos la URL.
  * Sin portal (desarrollo) se crea un invitado local para poder probar el juego.
  */
 export function getSession(opts: { brand?: string; lang?: Lang } = {}): SessionInfo {
@@ -51,6 +52,9 @@ export function getSession(opts: { brand?: string; lang?: Lang } = {}): SessionI
     const m = location.hash.match(/session=([^&]+)/);
     if (m?.[1]) {
       safeSet(STORE, m[1]);
+      const p = location.hash.match(/portal=([^&]+)/)?.[1];
+      const url = p ? safePortal(decodeURIComponent(p)) : null;
+      if (url) safeSet(PORTAL, url);
       history.replaceState(null, '', location.pathname + location.search);
     }
   }
@@ -84,10 +88,24 @@ export function getSession(opts: { brand?: string; lang?: Lang } = {}): SessionI
   };
 }
 
-/** URL base del portal. Vacío = mismo origen (el juego se sirve bajo el portal) */
+/** Solo http(s), sin ruta: el origen del portal */
+function safePortal(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * URL base del portal. La grabada al construir (`VITE_PORTAL_URL`) manda; si no hay, la que dio
+ * el portal al abrir el juego (así una misma imagen sirve en todas las instalaciones).
+ * Vacío = mismo origen (el juego se sirve bajo el portal).
+ */
 export function portalUrl(): string {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return env?.VITE_PORTAL_URL ?? '';
+  return env?.VITE_PORTAL_URL || safeGet(PORTAL) || '';
 }
 
 /** Vuelve a la portada del portal */
