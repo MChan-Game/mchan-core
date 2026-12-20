@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.16.0
+
+- **Una imagen para todas las instalaciones:** el portal abre el juego con `#session=…&portal=<su dirección>` y `portalUrl()` la usa cuando el juego no se construyó con `VITE_PORTAL_URL` (que sigue mandando si está). Así la imagen publicada en el registro sirve en cualquier barco. Solo acepta http(s) y se queda con el origen. Compatible: con un portal anterior todo sigue igual.
+
 ## v0.15.0
 
 - Marca **Tagoror** (`brands/tagoror`): la sala de ZD Tech Solutions. Símbolo de círculo de piedras con el agua en el centro, letra Baloo 2 y colores atlánticos (azul mar, agua, tea).
