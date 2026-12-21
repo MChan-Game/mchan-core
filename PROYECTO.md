@@ -7,14 +7,14 @@
 Paquete común (`@mchan/core`) que usan el portal y todos los juegos: marcas, estilos, pantallas comunes en React, idiomas, filtro de contenido, contrato portal–juego, SDK y cliente de servidor. **Cualquier cambio afecta a todos.**
 
 - **Repositorio:** MChan-Game/mchan-core — **público temporalmente** (plan Free de GitHub); al pasar a GitHub Team volver a privado, crear el secreto `MCHAN_CORE_TOKEN` y la regla `mchan-standard`.
-- **Versión:** v0.14.1 (etiquetas v0.2.1 … v0.14.1; la v0.12.0 añade los logros acumulados, la v0.13.0 las insignias junto al avatar y la v0.14.0 la imagen para compartir el resultado). Historial en `CHANGELOG.md`.
+- **Versión:** v0.17.0 (etiquetas v0.2.1 … v0.16.0; la v0.12.0 añade los logros acumulados, la v0.13.0 las insignias junto al avatar, la v0.14.0 la imagen para compartir el resultado, la v0.16.0 `portalUrl()` en tiempo de ejecución y la v0.17.0 la marca completa del portal, para las empresas creadas en la central). Historial en `CHANGELOG.md`.
 - Se instala con `npm install github:MChan-Game/mchan-core#vX.Y.Z` (actualiza el lockfile).
 
 ## Qué contiene
 
 - `brands/` — `mchan`, `fredolsen`, `pikabu` (`brand.json` + logos). `npm run brands` genera `src/brand/brands.generated.ts`.
 - `src/contract` — `game.json` (`gameManifestSchema`), sesión (`signSession`/`verifySession`), resultados, rutas del portal.
-- `src/sdk` — `getSession`, `portalUrl`, `backToPortal`, `fetchRanking`, `fetchAchievements`.
+- `src/sdk` — `getSession`, `portalUrl`, `backToPortal`, `fetchRanking`, `fetchAchievements`, `fetchPortalBrand`/`cachedPortalBrand` (la marca la da el portal: `MchanProvider` la usa antes que la de `brands/`).
 - `src/server` — `createPortalClient().reportResult()`, `verifySession`, `createMatchmaker`/`matchmakingOptions` («Busca Rivales»).
 - `src/react` — `MchanProvider`, `useMchan`, `GameShell` (rules, settings, hideHeader, headerExtra), `EntryScreen` (cover, onQuick/onCreate/onJoin/onSolo, extraActions, extra), `WaitingRoom`, `SearchScreen`, `GameScreen`, `ResultsScreen` (ranking, achievements, stats, highlights, shareText), `toast`/`Toaster`, `Button`…
 - `src/react/SharedScreen.tsx` — modo pantalla compartida (tele/PC no jugadora + móviles): código, QR (`QrCode`), jugadores, empezar y sitio para la partida; `joinUrl` en `src/sdk`.

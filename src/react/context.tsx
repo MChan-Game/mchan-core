@@ -3,7 +3,7 @@ import { applyBrand, getBrand, type Brand } from '../brand/index.js';
 import { createTranslator, isLang, type GameMessages, type Lang, type Translate } from '../i18n/index.js';
 import { createFilter, type ContentFilter } from '../filter/index.js';
 import { gameManifestSchema, type GameManifest } from '../contract/index.js';
-import { getSession, type SessionInfo } from '../sdk/index.js';
+import { cachedPortalBrand, fetchPortalBrand, getSession, type SessionInfo } from '../sdk/index.js';
 
 /** Preferencias del jugador, iguales en todos los juegos */
 export interface Prefs {
@@ -62,7 +62,19 @@ export interface MchanProviderProps {
 export function MchanProvider({ manifest: rawManifest, messages, brand: brandId, extraWords, children }: MchanProviderProps) {
   const manifest = useMemo(() => gameManifestSchema.parse(rawManifest), [rawManifest]);
   const session = useMemo(() => getSession({ brand: brandId }), [brandId]);
-  const brand = getBrand(session.dev ? brandId : session.session.brand);
+  const brandKey = session.dev ? brandId : session.session.brand;
+  // La marca del portal manda (una empresa creada en la central no está en el core); mientras llega,
+  // la última que dio o la del core con ese id
+  const [portalBrand, setPortalBrand] = useState<Brand | null>(() => (session.dev ? null : cachedPortalBrand(session.session.brand)));
+  useEffect(() => {
+    if (session.dev) return;
+    let live = true;
+    void fetchPortalBrand().then((b) => live && b && setPortalBrand(b));
+    return () => {
+      live = false;
+    };
+  }, [session]);
+  const brand = useMemo(() => portalBrand ?? getBrand(brandKey), [portalBrand, brandKey]);
 
   const [lang, setLangState] = useState<Lang>(() => {
     const saved = load<{ v?: string }>('mchan:lang', {}).v;
