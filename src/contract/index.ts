@@ -117,4 +117,6 @@ export const PORTAL_API = {
   totals: (gameId: string, playerId: string) => `/api/games/${gameId}/totals/${playerId}`,
   /** Insignias elegidas de varios jugadores (hasta 50): `{ [playerId]: PlayerBadge }` */
   badges: (playerIds: string[]) => `/api/players/badges?ids=${playerIds.map(encodeURIComponent).join(',')}`,
+  /** Datos del portal; `brandData` es la marca completa (la de una empresa creada en la central no está en el core) */
+  portal: '/api/portal',
 } as const;

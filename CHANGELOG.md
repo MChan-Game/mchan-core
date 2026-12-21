@@ -1,5 +1,9 @@
 # Cambios
 
+## v0.17.0
+
+- **La marca de la empresa, no la de MChan:** `MchanProvider` pide al portal la marca completa (`brandData` de `/api/portal`, la que llega de la central) y la usa en el título, colores, logo e idiomas. Así una empresa creada en la central sale con su nombre aunque no esté en `brands/`. Se guarda para la próxima vez y, mientras llega, se usa la última recibida o la del core con ese id. `fetchPortalBrand`, `cachedPortalBrand` y `PORTAL_API.portal`. Compatible: con un portal anterior o sin respuesta, todo sigue igual. Los juegos no cambian nada: basta con subir el core.
+
 ## v0.16.0
 
 - **Una imagen para todas las instalaciones:** el portal abre el juego con `#session=…&portal=<su dirección>` y `portalUrl()` la usa cuando el juego no se construyó con `VITE_PORTAL_URL` (que sigue mandando si está). Así la imagen publicada en el registro sirve en cualquier barco. Solo acepta http(s) y se queda con el origen. Compatible: con un portal anterior todo sigue igual.

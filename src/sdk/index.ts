@@ -1,5 +1,6 @@
 import { sessionSchema, PORTAL_API, type PlayerBadge, type RankingEntry, type RankingScope, type Session } from '../contract/index.js';
 import { browserLang, type Lang } from '../i18n/langs.js';
+import type { Brand } from '../brand/types.js';
 
 /** SDK del navegador: sesión del portal, rankings y vuelta al portal */
 
@@ -156,4 +157,43 @@ export function joinUrl(code: string, opts: { base?: string; param?: string } = 
   const url = new URL(base, 'http://x');
   url.searchParams.set(opts.param ?? 'join', code.toUpperCase());
   return /^https?:/i.test(base) ? url.toString() : `${url.pathname}${url.search}`;
+}
+
+const BRAND_CACHE = 'mchan:brand';
+
+/** ¿Parece una marca completa? (lo mínimo para pintar sin romper) */
+const isBrand = (b: unknown): b is Brand => {
+  const x = b as Partial<Brand> | null;
+  return !!x && typeof x.id === 'string' && typeof x.name === 'string' && !!x.colors && typeof x.colors.primary === 'string' && Array.isArray(x.languages);
+};
+
+/** Última marca que dio el portal para este id (para no pintar otra mientras llega) */
+export function cachedPortalBrand(id: string): Brand | null {
+  try {
+    const b: unknown = JSON.parse(localStorage.getItem(BRAND_CACHE) ?? 'null');
+    return isBrand(b) && b.id === id ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Marca completa que usa el portal (la de la empresa, que llega de la central). Se guarda para la próxima vez.
+ * Devuelve null si el portal no responde o es anterior y no la da.
+ */
+export async function fetchPortalBrand(): Promise<Brand | null> {
+  try {
+    const res = await fetch(portalUrl() + PORTAL_API.portal);
+    if (!res.ok) return null;
+    const { brandData } = (await res.json()) as { brandData?: unknown };
+    if (!isBrand(brandData)) return null;
+    try {
+      localStorage.setItem(BRAND_CACHE, JSON.stringify(brandData));
+    } catch {
+      /* sin almacenamiento */
+    }
+    return brandData;
+  } catch {
+    return null;
+  }
 }
