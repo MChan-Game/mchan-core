@@ -56,7 +56,7 @@ export function RulesSheet({ open, onClose, children }: { open: boolean; onClose
 /** Ranking del juego: travesía (si la marca las usa), mes y global */
 export function RankingSheet({ open, onClose, load = fetchRanking }: { open: boolean; onClose(): void; load?: typeof fetchRanking }) {
   const { t, lang, brand, manifest, session } = useMchan();
-  const scopes: RankingScope[] = brand.features.voyages ? ['voyage', 'month', 'global'] : ['month', 'global'];
+  const scopes: RankingScope[] = brand.features.voyages ? ['voyage', 'week', 'month', 'global'] : ['week', 'month', 'global'];
   const [scope, setScope] = useState<RankingScope>(scopes[0]!);
   const [rows, setRows] = useState<RankingEntry[] | null>(null);
   useEffect(() => {

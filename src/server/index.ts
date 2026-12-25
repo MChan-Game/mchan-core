@@ -57,4 +57,5 @@ export function createPortalClient(opts: PortalClientOptions) {
   };
 }
 
+export { createDuels, type BotPlan, type DuelFinish, type DuelRun, type Duels, type DuelsOptions } from './duels.js';
 export { createMatchmaker, matchmakingOptions, type Matchmaker, type MatchmakerOptions, type SearchStatus } from './matchmaker.js';
