@@ -420,6 +420,7 @@ export function ResultsScreen({
   stats,
   highlights,
   shareText,
+  headline: title,
   children,
 }: {
   ranking: ResultRow[];
@@ -434,6 +435,8 @@ export function ResultsScreen({
   highlights?: string[];
   /** Texto para el botón común «Compartir resultado» */
   shareText?: string;
+  /** Frase de arriba en lugar de «¡X gana!» (p. ej. en un empate) */
+  headline?: string;
   /** Extras del juego que no encajan en lo anterior (úsalo lo menos posible) */
   children?: ReactNode;
 }) {
@@ -470,14 +473,14 @@ export function ResultsScreen({
   return (
     <div className="mc-screen">
       <h1 className="mc-title mc-center">{t('results.title')}</h1>
-      {winner && <p className="mc-center mc-winner">🏆 {t('results.winner', { name: winner.alias })}</p>}
+      {winner && <p className="mc-center mc-winner">{title ?? `🏆 ${t('results.winner', { name: winner.alias })}`}</p>}
       <div className="mc-podium">
         {podium.map((p, i) =>
           p ? (
-            <div key={p.id} className={`mc-podium__step mc-podium__step--${[2, 1, 3][i]}`}>
+            <div key={p.id} className={`mc-podium__step mc-podium__step--${p.position ?? [2, 1, 3][i]}`}>
               <Avatar value={p.avatar} size={[44, 56, 40][i]} badge={badge(p)} />
               <span className="mc-ellipsis">{p.alias}</span>
-              <span className="mc-podium__block">{[2, 1, 3][i]}</span>
+              <span className="mc-podium__block">{p.position ?? [2, 1, 3][i]}</span>
             </div>
           ) : (
             <div key={i} />

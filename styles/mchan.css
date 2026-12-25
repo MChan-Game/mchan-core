@@ -1466,3 +1466,42 @@ body {
   box-shadow: 0 0 0 1px var(--brand-highlight);
   line-height: 1;
 }
+
+/* Duelos: marcador del rival y espera hasta que termine */
+.mc-duel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 24px);
+  max-width: 520px;
+  margin: 6px auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--brand-surface);
+  flex: none;
+}
+.mc-duel-game {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+.mc-duel-wait {
+  justify-content: center;
+}
+.mc-duel-vs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mc-duel-vs > * {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mc-duel-vs__score {
+  font-size: 1.8em;
+  color: var(--brand-highlight);
+}

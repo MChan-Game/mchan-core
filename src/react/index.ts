@@ -21,5 +21,6 @@ export {
 export { toast, Toaster, type Toast } from './toast.js';
 export { SpanishCard } from './SpanishCard.js';
 export { SearchScreen, type SearchScreenProps } from './SearchScreen.js';
+export { DuelScreens, useDuel, type Duel, type DuelRoom, type DuelScreensProps } from './duel.js';
 export { SharedScreen, type SharedScreenPhase, type SharedScreenProps } from './SharedScreen.js';
 export { QrCode, qrMatrix } from './qr.js';

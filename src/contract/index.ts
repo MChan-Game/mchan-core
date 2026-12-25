@@ -106,7 +106,44 @@ export interface RankingEntry {
   /** Insignia elegida (portales desde core v0.13.0) */
   badge?: PlayerBadge;
 }
-export type RankingScope = 'voyage' | 'month' | 'global';
+export type RankingScope = 'voyage' | 'week' | 'month' | 'global';
+
+/** Un jugador de un duelo, tal como lo ve el navegador */
+export interface DuelPlayer {
+  id: string;
+  alias: string;
+  avatar: string;
+  isBot: boolean;
+  online: boolean;
+  /** Puntos que lleva; al acabar, los finales */
+  score: number;
+  done: boolean;
+  /** Abandonó a mitad */
+  left: boolean;
+  /** Ha pedido la revancha */
+  again: boolean;
+  /** Solo al terminar el duelo */
+  position?: number;
+  detail?: unknown;
+  achievements?: string[];
+}
+
+/** Estado de un duelo (`createDuels` en el servidor, `useDuel` en el navegador). Los tiempos son ms que faltan */
+export type DuelState =
+  | { phase: 'search'; waiting: number; startsIn: number | null; left: number | null; timedOut: boolean }
+  | {
+      phase: 'lobby' | 'playing' | 'done';
+      code: string;
+      mode: GameMode;
+      me: string;
+      host: string;
+      /** Sube en cada revancha */
+      round: number;
+      /** Lo público del reto: lo define cada juego */
+      info: unknown;
+      players: DuelPlayer[];
+      canRematch: boolean;
+    };
 
 /** Rutas del API del portal que usan los juegos */
 export const PORTAL_API = {
