@@ -3,6 +3,7 @@
 ## v0.18.0
 
 - **Duelos para juegos de un jugador:** `createDuels` en `@mchan/core/server` y `useDuel` + `DuelScreens` en `@mchan/core/react`. Dos jugadores reciben el mismo reto a la vez, cada uno en su móvil, y gana quien más puntos saca. Lleva las salas con código, «Busca Rivales», la máquina, el marcador del rival, la espera, los resultados con empates y abandonos, la revancha y el envío al portal. El juego pone el reto, los puntos y cómo juega la máquina. Sin WebSocket: una sola ruta (`POST /api/duel`) consultada cada segundo.
+- `ResultsScreen` admite `headline` (p. ej. «¡Empate!») y el podio respeta `position`: dos primeros empatados salen los dos con el 1.
 - **Ranking de la semana** en la hoja de Ranking (`RankingScope` admite `week`). Con un portal anterior esa pestaña sale vacía.
 
 ## v0.17.0

@@ -235,7 +235,8 @@ export function DuelScreens({ duel, renderGame, settings, about, stats, shareTex
       ranking={order.map((p) => ({ id: rowId(p.id), alias: p.alias, avatar: p.avatar, value: p.score, position: p.position }))}
       achievements={me.achievements ?? []}
       stats={table}
-      highlights={[tie ? `🤝 ${t('duel.tie')}` : `🏆 ${t('results.winner', { name: order[0]!.alias })}`, ...(rival?.left ? [`🚪 ${t('duel.left', { name: rival.alias })}`] : [])]}
+      headline={tie ? `🤝 ${t('duel.tie')}` : undefined}
+      highlights={rival?.left ? [`🚪 ${t('duel.left', { name: rival.alias })}`] : undefined}
       shareText={shareText?.(state, me)}
       rematchLabel={votes && !rival?.isBot ? t('duel.rematchVotes', { n: votes }) : undefined}
       onRematch={state.canRematch ? duel.rematch : undefined}
